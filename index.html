@@ -451,6 +451,36 @@ body.dragging #main{overscroll-behavior:contain}
 .frow.here{opacity:.5}
 
 .pdfpage .missing{height:120px}
+
+/* v0.8 */
+.resume{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;margin-bottom:16px;border-radius:var(--r3);border-color:rgba(159,199,184,.4)}
+.resume .rplay{width:48px;height:48px;border-radius:50%;background:#fff;color:#0b0b0b;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 8px 32px rgba(255,255,255,.2)}
+.tiecard{padding:16px;border-radius:var(--r3);margin:8px 0 16px;border-color:rgba(229,190,120,.45)}
+.tieic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(229,190,120,.15);color:#e5be78;flex:none}
+.prog.tb i{background:#e5be78}
+.slides{background:#000}
+.sstage{position:absolute;inset:0;overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .7s var(--ease)}
+.slide.on{opacity:1}.slide.off{opacity:0}
+.sbg{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(40px) brightness(.45) saturate(1.3)}
+.slide img,.slide video{position:relative;max-width:100%;max-height:100%;object-fit:contain}
+.slide.kb img{animation:kb var(--kb) linear both}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+.stop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 24px;background:linear-gradient(rgba(0,0,0,.55),transparent);z-index:3;display:flex;flex-direction:column;gap:10px}
+.stop .ibtn{color:#fff}
+.sbars{display:flex;gap:3px}
+.sbar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
+.sbar i{display:block;height:100%;background:#fff;transform-origin:left;transform:scaleX(0)}
+.scnt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px var(--mono);color:#fff}
+.dupc{padding:14px;border-radius:var(--r2)}
+.dupi{flex:0 0 96px;min-width:0}
+.dupi .pk{flex:none;width:96px;height:96px}
+.dupn{font-size:12px;line-height:16px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dupn.mut{color:var(--mut)}
+
+.bbar{gap:6px}
+.bbar .ibtn{width:38px;height:38px;flex:none}
+.bbar .title-3,.bbar .rsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -481,6 +511,10 @@ function h(tag, props, ...kids) {
   return el;
 }
 const IC = {
+  copy: '<path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/>',
+  slides: '<path d="M192,48H64A16,16,0,0,0,48,64V192a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64A16,16,0,0,0,192,48Zm0,144H64V64H192V192ZM240,56V200a8,8,0,0,1-16,0V56a8,8,0,0,1,16,0ZM32,56V200a8,8,0,0,1-16,0V56a8,8,0,0,1,16,0Z"/>',
+  bolt: '<path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/>',
+  scales: '<path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/>',
   paste: '<path d="M200,32H163.74a47.92,47.92,0,0,0-71.48,0H56A16,16,0,0,0,40,48V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm-72,0a32,32,0,0,1,32,32H96A32,32,0,0,1,128,32Zm72,184H56V48H82.75A47.93,47.93,0,0,0,80,64v8a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V64a47.93,47.93,0,0,0-2.75-16H200Z"/>',
   dots: '<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>',
   sparkle: '<path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"/>',
@@ -557,8 +591,8 @@ const IDB = {
   db: null,
   open() {
     return new Promise((res, rej) => {
-      let r; try { r = indexedDB.open('arena', 1); } catch (e) { return rej(e); }
-      r.onupgradeneeded = () => { r.result.createObjectStore('kv'); r.result.createObjectStore('media', { keyPath: 'id' }); };
+      let r; try { r = indexedDB.open('arena', 2); } catch (e) { return rej(e); }
+      r.onupgradeneeded = () => { const db = r.result, has = n => db.objectStoreNames.contains(n); if (!has('kv')) db.createObjectStore('kv'); if (!has('media')) db.createObjectStore('media', { keyPath: 'id' }); if (!has('posters')) db.createObjectStore('posters'); };
       r.onsuccess = () => { this.db = r.result; res(); };
       r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked'));
     });
@@ -574,7 +608,9 @@ const IDB = {
   set(k, v) { return this.tx('kv', 'readwrite', s => s.put(v, k)); },
   all() { return new Promise((res, rej) => { const r = this.db.transaction('media').objectStore('media').getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   putOne(rec) { return this.tx('media', 'readwrite', s => s.put(rec)); },
-  delMedia(ids) { return this.tx('media', 'readwrite', s => ids.forEach(id => s.delete(id))); }
+  delMedia(ids) { this.tx('posters', 'readwrite', s => ids.forEach(id => s.delete(id))).catch(() => { }); return this.tx('media', 'readwrite', s => ids.forEach(id => s.delete(id))); },
+  putPoster(id, blob) { return this.tx('posters', 'readwrite', s => s.put(blob, id)); },
+  posters() { return new Promise((res, rej) => { const out = {}, r = this.db.transaction('posters').objectStore('posters').openCursor(); r.onsuccess = () => { const c = r.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; r.onerror = () => rej(r.error); }); }
 };
 let pillEl = null;
 function track(p, what) {
@@ -642,7 +678,7 @@ function gc() {
   Object.values(S.pdfs).forEach(d => d.sections.forEach(c => c.mids.forEach(m => used.add(m))));
   Object.values(S.nodes).forEach(n => n.icon && used.add(n.icon));
   const dead = Object.keys(M).filter(id => !used.has(id));
-  dead.forEach(id => { URL.revokeObjectURL(M[id].url); delete M[id]; });
+  dead.forEach(id => { URL.revokeObjectURL(M[id].url); if (M[id].poster) URL.revokeObjectURL(M[id].poster); delete M[id]; });
   if (dead.length && persist) IDB.delMedia(dead).catch(() => { });
 }
 function pickFiles(accept) {
@@ -657,7 +693,9 @@ function mediaEl(mid, o = {}) {
   const m = M[mid];
   if (!m) return h('div', { class: 'missing' }, 'Missing');
   if (m.kind === 'video') {
-    const v = h('video', { src: o.thumb ? m.url + '#t=0.1' : m.url, playsinline: true, preload: 'metadata', class: o.cls });
+    if (o.thumb && m.poster) return h('img', { src: m.poster, class: o.cls, decoding: 'async', draggable: 'false', alt: '' });
+    if (o.thumb) needPoster(mid);
+    const v = h('video', { src: o.thumb ? m.url + '#t=0.1' : m.url, playsinline: true, preload: 'metadata', class: o.cls, poster: m.poster || null, 'data-pmid': o.thumb ? mid : null });
     v.muted = !o.sound; v.defaultMuted = !o.sound;
     if (o.controls) v.controls = true;
     if (o.loop) v.loop = true;
@@ -666,9 +704,43 @@ function mediaEl(mid, o = {}) {
   }
   return h('img', { src: m.url, class: o.cls, decoding: 'async', draggable: 'false', alt: '', referrerpolicy: m.remote ? 'no-referrer' : null });
 }
+/* ---- video thumbnails: grab a frame from the middle of each video once, keep it ---- */
+const posterQ = [], posterBusy = new Set(); let posterRun = false;
+function needPoster(mid) { const m = M[mid]; if (!m || m.poster || m.noPoster || posterBusy.has(mid)) return; posterBusy.add(mid); posterQ.push(mid); if (!posterRun) runPosters(); }
+async function runPosters() {
+  posterRun = true;
+  while (posterQ.length) { const mid = posterQ.shift(); try { await makePoster(mid); } catch (e) { if (M[mid]) M[mid].noPoster = true; } posterBusy.delete(mid); }
+  posterRun = false;
+}
+const once = (el, ev, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('timeout')), ms); el.addEventListener(ev, () => { clearTimeout(t); ok(); }, { once: true }); });
+async function makePoster(mid) {
+  const m = M[mid]; if (!m || m.kind !== 'video') return;
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
+  v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  if (m.remote) v.crossOrigin = 'anonymous';
+  document.body.append(v);
+  try {
+    v.src = m.url; await once(v, 'loadedmetadata', 10000);
+    try { await v.play(); v.pause(); } catch (e) { }
+    const t = isFinite(v.duration) && v.duration > 0 ? v.duration / 2 : 0.5;
+    const sk = once(v, 'seeked', 6000); v.currentTime = t; await sk;
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const w = v.videoWidth, hh = v.videoHeight; if (!w || !hh) throw new Error('no frame');
+    const sc = Math.min(1, 540 / Math.max(w, hh)), c = document.createElement('canvas'); c.width = Math.round(w * sc); c.height = Math.round(hh * sc);
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82)); if (!blob) throw new Error('blob');
+    if (!M[mid]) return;
+    M[mid].poster = URL.createObjectURL(blob);
+    if (persist) IDB.putPoster(mid, blob).catch(() => { });
+    document.querySelectorAll(`video[data-pmid="${mid}"]`).forEach(el => {
+      const img = h('img', { src: M[mid].poster, class: el.className, decoding: 'async', draggable: 'false', alt: '' }); el.replaceWith(img);
+      const fit = img.parentElement && img.parentElement.classList.contains('fit') ? img.parentElement : null; if (fit) fit.style.setProperty('--bgimg', `url("${M[mid].poster}")`);
+    });
+  } finally { v.removeAttribute('src'); v.load(); v.remove(); }
+}
 function fitEl(mid, o = {}) {
   const m = M[mid], box = h('div', { class: 'fit' });
-  if (m && m.kind === 'image') box.style.setProperty('--bgimg', `url("${m.url}")`);
+  if (m && (m.kind === 'image' || m.poster)) box.style.setProperty('--bgimg', `url("${m.kind === 'image' ? m.url : m.poster}")`);
   box.append(mediaEl(mid, o)); return box;
 }
 const vbadge = mid => M[mid] && M[mid].kind === 'video' ? h('div', { class: 'vb' }, icon('play', 11)) : null;
@@ -747,18 +819,19 @@ function openViewer({ get, start = 0, actions = () => [], caption }) {
 
 /* ============ tournament logic ============ */
 function standings(players, matches, picks) {
-  const pts = {}, h2h = {};
-  players.forEach(p => { pts[p.id] = 0; h2h[p.id] = {}; });
+  const pts = {}, h2h = {}, tbw = {};
+  players.forEach(p => { pts[p.id] = 0; h2h[p.id] = {}; tbw[p.id] = 0; });
   const n = Math.min(matches.length, picks.length);
   for (let i = 0; i < n; i++) {
     const w = picks[i]; if (!w) continue; const m = matches[i], l = w === m.a ? m.b : m.a;
+    if (m.tb) { tbw[w]++; continue; } /* tie-break wins only separate tied characters */
     pts[w]++; h2h[w][l] = (h2h[w][l] || 0) + 1;
   }
   const idx = {}; players.forEach((p, i) => idx[p.id] = i);
-  const rows = players.map(p => ({ p, pts: pts[p.id] }));
+  const rows = players.map(p => ({ p, pts: pts[p.id], tbw: tbw[p.id] }));
   const groups = {}; rows.forEach(r => (groups[r.pts] = groups[r.pts] || []).push(r));
   rows.forEach(r => { const g = groups[r.pts]; r.mini = g.length > 1 ? g.reduce((s, o) => s + (o === r ? 0 : (h2h[r.p.id][o.p.id] || 0)), 0) : 0; });
-  rows.sort((a, b) => b.pts - a.pts || b.mini - a.mini || idx[a.p.id] - idx[b.p.id]);
+  rows.sort((a, b) => b.pts - a.pts || b.tbw - a.tbw || b.mini - a.mini || idx[a.p.id] - idx[b.p.id]);
   return rows;
 }
 function makeMatches(ids, rounds) {
@@ -773,6 +846,58 @@ function makeMatches(ids, rounds) {
   return out;
 }
 const minRounds = d => d.players.length ? Math.min(...d.players.map(p => p.media.length)) : 0;
+/* ---- Swiss (quick) mode: players meet others on similar points; far fewer battles ---- */
+const swissK = n => Math.max(1, Math.min(n - 1, Math.ceil(Math.log2(n))));
+const rrCount = (n, R) => R * n * (n - 1) / 2;
+const swissCount = (n, R) => R * swissK(n) * Math.floor(n / 2);
+function mainTotal(t) {
+  if (t.mode === 'swiss' && t.plan) return t.plan.R * t.plan.K * Math.floor(t.players.length / 2);
+  return t.matches.filter(m => !m.tb).length || rrCount(t.players.length, minRounds(t));
+}
+function swissRound(t, g) {
+  const K = t.plan.K, r = Math.floor(g / K), main = t.matches.filter(m => !m.tb);
+  const order = standings(t.players, main, t.picks).map(x => x.p.id);
+  const met = new Set(main.filter(m => Math.floor(m.g / K) === r).flatMap(m => [m.a + '|' + m.b, m.b + '|' + m.a]));
+  t.byes = t.byes || {};
+  let pool = order.slice();
+  if (pool.length % 2) { /* the lowest-placed character who hasn't sat out yet sits out this round */
+    let k = pool.length - 1; while (k > 0 && t.byes[pool[k]]) k--;
+    t.byes[pool[k]] = (t.byes[pool[k]] || 0) + 1; pool.splice(k, 1);
+  }
+  const out = [];
+  while (pool.length) {
+    const a = pool.shift(); let j = pool.findIndex(b => !met.has(a + '|' + b)); if (j < 0) j = 0;
+    const b = pool.splice(j, 1)[0]; out.push(Math.random() < .5 ? { r, g, a, b } : { r, g, a: b, b: a });
+  }
+  return out;
+}
+function buildMatches(t) {
+  t.picks = []; t.byes = {}; t.celebrated = false;
+  const R = minRounds(t), n = t.players.length;
+  if (t.mode === 'swiss') { t.plan = { R, K: swissK(n) }; t.matches = []; t.matches = swissRound(t, 0); }
+  else t.matches = makeMatches(t.players.map(p => p.id), R);
+}
+/* after each pick: make the next Swiss round when one finishes */
+function topUp(t) {
+  if (t.mode !== 'swiss' || !t.plan || t.matches.some(m => m.tb)) return;
+  const main = t.matches.filter(m => !m.tb);
+  if (t.picks.length === main.length && main.length < mainTotal(t)) t.matches.push(...swissRound(t, main[main.length - 1].g + 1));
+}
+/* tied characters (same points, tie-break not settled) that haven't battled in a tie-break yet */
+function tiePairs(t) {
+  const st = standings(t.players, t.matches, t.picks), done = new Set(t.matches.filter(m => m.tb).flatMap(m => [m.a + '|' + m.b, m.b + '|' + m.a]));
+  const groups = []; let cur = [];
+  st.forEach((r, i) => { if (cur.length && (cur[0].pts !== r.pts || cur[0].tbw !== r.tbw)) { if (cur.length > 1) groups.push(cur); cur = []; } cur.push(r); });
+  if (cur.length > 1) groups.push(cur);
+  const pairs = [];
+  groups.forEach(g => { for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) if (!done.has(g[i].p.id + '|' + g[j].p.id)) pairs.push([g[i].p, g[j].p]); });
+  return { groups, pairs };
+}
+function startTieBreak(t) {
+  const { pairs } = tiePairs(t); if (!pairs.length) return;
+  pairs.forEach(([A, B]) => { const r = Math.floor(Math.random() * Math.min(A.media.length, B.media.length)); t.matches.push(Math.random() < .5 ? { r, a: A.id, b: B.id, tb: true } : { r, a: B.id, b: A.id, tb: true }); });
+  t.stage = 'battle'; upd(true);
+}
 function finalize(d) {
   const st = standings(d.players, d.matches, d.picks), n = st.length;
   const results = st.map((r, i) => ({ pid: r.p.id, rank: i, label: rankLabel(i), tier: tierName(i), pts: r.pts, oldName: r.p.name, media: r.p.media.slice(), icon: r.p.icon || 0 }));
@@ -802,11 +927,15 @@ function ago(ts) {
 /* ============ what's new ============ */
 const VERSION = '0.8';
 const CHANGELOG = [
-  { v: '0.8', title: 'Paste from anywhere', items: [
-    'Copy a picture on any website (long-press → Copy), then in Files tap ☰ → Paste images',
-    'Works when you highlight part of a page with several pictures and tap Copy — every picture comes in',
-    'It goes into the folder you have open',
-    'On a computer, Ctrl/⌘+V works too'] },
+  { v: '0.8', title: 'Quick battles & slideshows', items: [
+    'Quick (Swiss) mode for tournaments with more than 8 characters — far fewer battles',
+    'Tie-break battles when characters finish on the same points',
+    'Pause a battle and resume it from Home',
+    'Select files, then Move to put them all in a folder',
+    'Slideshow for any folder or PDF — tap sides to skip, middle to pause',
+    'Find duplicates across every folder',
+    'Video thumbnails show a real frame from the middle of the video',
+    'Paste images: copy pictures on any website, then Files → ☰ → Paste images'] },
   { v: '0.7.1', title: 'PDF fix', items: [
     'PDF pages now really show their images and videos — they were being squashed flat',
     'PDFs stay inside the app: the export button is gone'] },
@@ -865,7 +994,7 @@ function ringEl(p) {
 }
 function tourStats(t) {
   const n = t.players.length, r = t.players.length ? Math.min(...t.players.map(p => p.media.length)) : 0;
-  const total = t.matches.length || r * n * (n - 1) / 2, done = t.picks.length;
+  const total = t.matches.length ? Math.max(mainTotal(t), t.matches.length) : r * n * (n - 1) / 2, done = t.picks.length;
   return { n, total, done, p: t.stage === 'results' ? 1 : total ? done / total : 0 };
 }
 async function pickCategory(t) {
@@ -885,14 +1014,18 @@ function tourCard(t) {
       h('div', { class: 'avs' }, t.players.slice(0, 5).map(p => h('div', { class: 'avc' }, p.media.length ? mediaEl(p.media[Math.min(p.icon || 0, p.media.length - 1)], { thumb: true }) : null)), t.players.length > 5 && h('div', { class: 'avc more' }, '+' + (t.players.length - 5))),
       h('div', { class: 'srt' }, `${st.n} player${st.n === 1 ? '' : 's'}`, h('br'), `${st.done}/${st.total || 0}`)),
     h('div', { class: 'btns' },
-      h('button', { class: 'btn pri', onclick: e => { e.stopPropagation(); openTour(t.id); } }, icon('play', 18), t.stage === 'results' ? 'View results' : t.stage === 'battle' ? 'Continue' : 'Open'),
-      t.stage !== 'setup' ? h('button', { class: 'btn ghost', style: 'flex:0 0 56px', onclick: async e => { e.stopPropagation(); if (await confirmBox({ title: `Restart “${t.name}”?`, text: 'All picks are cleared and the battles start again.', ok: 'Restart', danger: false })) { t.matches = makeMatches(t.players.map(p => p.id), Math.min(...t.players.map(p => p.media.length))); t.picks = []; t.stage = 'battle'; t.celebrated = false; t.updatedAt = Date.now(); upd(); } }, 'aria-label': 'Restart tournament' }, icon('restart', 20)) : null));
+      h('button', { class: 'btn pri', onclick: e => { e.stopPropagation(); openTour(t.id); } }, icon('play', 18), t.stage === 'results' ? 'View results' : t.stage === 'battle' ? `Resume • ${st.done}/${st.total}` : 'Open'),
+      t.stage !== 'setup' ? h('button', { class: 'btn ghost', style: 'flex:0 0 56px', onclick: async e => { e.stopPropagation(); if (await confirmBox({ title: `Restart “${t.name}”?`, text: 'All picks are cleared and the battles start again.', ok: 'Restart', danger: false })) { buildMatches(t); t.stage = 'battle'; t.updatedAt = Date.now(); upd(); } }, 'aria-label': 'Restart tournament' }, icon('restart', 20)) : null));
 }
 function homeView() {
   const tours = S.tours.slice().sort((a, b) => b.updatedAt - a.updatedAt);
   const view = h('div', { class: 'view' }, topbar('Home', tours.length ? `${tours.length} ongoing` : 'Nothing running yet.', null, ['house', 'Welcome back'],
     h('button', { class: 'btn pri sm', onclick: newTournament }, icon('plus', 16), 'New')));
   const wrap = h('div', { class: 'wrap' }); view.append(wrap);
+  const paused = tours.find(t => t.stage === 'battle');
+  if (paused) { const st = tourStats(paused); wrap.append(h('button', { class: 'card resume rise', onclick: () => openTour(paused.id) }, ringEl(st.p),
+    h('div', { class: 'grow', style: 'min-width:0;text-align:left' }, h('div', { class: 'eyebrow', style: 'margin:0' }, icon('pause', 14), 'Paused battle'), h('div', { class: 'sname' }, paused.name), h('div', { class: 'rsub' }, `Match ${Math.min(st.done + 1, st.total)} of ${st.total} • ${ago(paused.updatedAt)}`)),
+    h('span', { class: 'rplay' }, icon('play', 22)))); }
   wrap.append(whatsNewCard());
   if (!tours.length) wrap.append(h('div', { class: 'empty' }, icon('sword', 40), h('b', null, 'No tournaments yet'), h('div', null, 'Start one, add your characters and their images or videos, then pick the winners.'),
     h('div', { class: 'btns', style: 'width:100%;max-width:340px' }, h('button', { class: 'btn pri', onclick: newTournament }, icon('plus', 18), 'New tournament'))));
@@ -1042,11 +1175,17 @@ function startTournament() {
   if (d.players.length < 2) return toast('You need at least 2 characters');
   const bad = d.players.find(p => !p.media.length);
   if (bad) return toast(`${bad.name} needs at least one video/image`);
-  d.matches = makeMatches(d.players.map(p => p.id), minRounds(d)); d.picks = []; d.stage = 'battle'; upd(true);
+  const n = d.players.length, R = minRounds(d);
+  const go = mode => { d.mode = mode; buildMatches(d); d.stage = 'battle'; upd(true); };
+  if (n <= 8) return go('rr');
+  chooseSheet('How should they battle?', `${n} characters • ${R} image/video round${R === 1 ? '' : 's'}`, [
+    { value: 'swiss', label: `Quick (Swiss) — ${swissCount(n, R)} battles`, sub: `${swissK(n)} rounds per image: characters face others on similar points`, icon: 'bolt', pri: true },
+    { value: 'rr', label: `Full round robin — ${rrCount(n, R)} battles`, sub: 'Everyone battles everyone', icon: 'sword' }
+  ]).then(v => v && go(v));
 }
 function pick(wid) {
   const d = D(); if (d.stage !== 'battle') return;
-  d.picks.push(wid);
+  d.picks.push(wid); topUp(d);
   if (d.picks.length >= d.matches.length) { d.stage = 'results'; upd(true); } else upd();
 }
 let picking = false;
@@ -1058,7 +1197,17 @@ function choose(id) {
   cards[w] && cards[w].classList.add('won'); cards[1 - w] && cards[1 - w].classList.add('lost');
   setTimeout(() => { picking = false; pick(id); }, reduced() ? 0 : 520);
 }
-function undo() { const d = D(); if (picking || !d.picks.length) return; const was = d.stage; d.picks.pop(); d.stage = 'battle'; upd(was !== 'battle'); }
+function undo() {
+  const d = D(); if (picking || !d.picks.length) return; const was = d.stage; d.picks.pop(); d.stage = 'battle';
+  const L = d.picks.length, tb0 = d.matches.findIndex(m => m.tb);
+  if (tb0 >= 0 && L < tb0) d.matches = d.matches.slice(0, tb0); /* back into the main battles: drop the tie-break */
+  if (d.mode === 'swiss' && !d.matches.some(m => m.tb) && d.matches.length) { /* the next Swiss round depended on the pick we just undid */
+    const lastG = d.matches[d.matches.length - 1].g, start = d.matches.findIndex(m => m.g === lastG);
+    if (start > L) d.matches = d.matches.slice(0, start);
+  }
+  upd(was !== 'battle');
+}
+function pauseBattle() { S.tab = 'home'; upd(true); toast('Paused. Resume any time from Home.'); }
 function battleBody() {
   const d = D(), i = d.picks.length, m = d.matches[i], A = player(m.a), B = player(m.b);
   const pts = standings(d.players, d.matches.slice(0, i), d.picks).reduce((o, r) => (o[r.p.id] = r.pts, o), {});
@@ -1067,12 +1216,13 @@ function battleBody() {
     h('div', { class: 'dshade' }),
     h('div', { class: 'dfoot' }, h('div', { class: 'grow' }, h('span', { class: 'dname' }, P.name), h('span', { class: 'chip' }, pts1(pts[P.id]))), h('div', { class: 'dpick' }, icon('check', 14), 'Pick')));
   return h('div', null,
-    h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'title-3' }, `Battle ${m.r + 1} of ${minRounds(d)}`), h('div', { class: 'rsub' }, `Match ${i + 1} of ${d.matches.length}`)),
+    h('div', { class: 'row bbar' }, h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 'title-3' }, m.tb ? 'Tie-break' : `Battle ${m.r + 1}/${minRounds(d)}`), h('div', { class: 'rsub' }, m.tb ? `${i + 1 - d.matches.findIndex(x => x.tb)} of ${d.matches.filter(x => x.tb).length} • winner ranks higher` : `Match ${i + 1}/${mainTotal(d)}${d.mode === 'swiss' ? ` · round ${(m.g % d.plan.K) + 1}/${d.plan.K}` : ''}`)),
+      h('button', { class: 'ibtn fill', onclick: pauseBattle, 'aria-label': 'Pause' }, icon('pause', 20)),
       h('button', { class: 'ibtn fill', onclick: () => { S.layout = S.layout === 'side' ? 'stack' : 'side'; upd(); }, 'aria-label': 'Switch layout' }, icon(S.layout === 'side' ? 'rows' : 'columns', 20)),
       h('button', { class: 'ibtn fill', onclick: () => { UI.sound = !UI.sound; render(false); }, 'aria-label': 'Toggle sound' }, icon(UI.sound ? 'vol' : 'mute', 20)),
       h('button', { class: 'ibtn fill' + (i ? '' : ' off'), onclick: undo, 'aria-label': 'Undo last pick' }, icon('replay', 20)),
       h('button', { class: 'ibtn fill dngi', onclick: onDelete, 'aria-label': 'Delete tournament' }, icon('trash', 20))),
-    h('div', { class: 'prog' }, h('i', { style: `transform:scaleX(${i / d.matches.length})` })),
+    h('div', { class: 'prog' + (m.tb ? ' tb' : '') }, h('i', { style: `transform:scaleX(${m.tb ? (i - d.matches.findIndex(x => x.tb)) / d.matches.filter(x => x.tb).length : i / mainTotal(d)})` })),
     h('div', { class: 'duel' + (S.layout === 'side' ? ' side' : '') }, side(A), side(B), h('div', { class: 'vs' }, 'VS')),
     liveBoard(d));
 }
@@ -1091,10 +1241,15 @@ function liveBoard(d) {
   });
   requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(([e, i]) => { e.style.transform = `translateY(${i * ROW}px)`; })));
   UI.lastRank = { tid }; st.forEach((r, i) => UI.lastRank[r.p.id] = i);
-  return h('div', { class: 'lbsec' }, h('div', { class: 'lbhead' }, h('div', { class: 'title-3' }, 'Live leaderboard'), h('div', { class: 'rsub' }, `After ${d.picks.length} of ${d.matches.length}`)), board);
+  return h('div', { class: 'lbsec' }, h('div', { class: 'lbhead' }, h('div', { class: 'title-3' }, 'Live leaderboard'), h('div', { class: 'rsub' }, `After ${d.picks.length} of ${Math.max(mainTotal(d), d.matches.length)}`)), board);
 }
 function resultsBody() {
   const d = D(), fin = finalize(d), body = h('div', null);
+  const ties = tiePairs(d);
+  if (ties.pairs.length) body.append(h('div', { class: 'card tiecard rise' },
+    h('div', { class: 'row' }, h('span', { class: 'tieic' }, icon('scales', 22)), h('div', { class: 'grow' }, h('div', { class: 'title-3' }, 'Ties to settle'),
+      h('div', { class: 'rsub' }, ties.groups.map(g => `${g.map(r => r.p.name).join(' & ')} (${pts1(g[0].pts)})`).join(' • ')))),
+    h('button', { class: 'btn pri block', style: 'margin-top:12px', onclick: () => startTieBreak(d) }, icon('sword', 18), `Play tie-break (${ties.pairs.length} battle${ties.pairs.length === 1 ? '' : 's'})`)));
   body.append(h('div', { class: 'actions', style: 'margin-top:8px' },
     h('button', { class: 'btn pri', onclick: () => openReplay(d.players, d.matches, d.picks) }, icon('replay', 18), 'Watch replay'),
     h('button', { class: 'btn ghost', onclick: async () => { if (await confirmBox({ title: 'Start over with new names?', text: 'This tournament is not saved yet. Press Save first to keep it.', ok: 'Start over', danger: false })) { d.players = fin.players; d.stage = 'setup'; d.matches = []; d.picks = []; d.celebrated = false; upd(true); } } }, icon('sword', 18), 'Redo with new names')));
@@ -1323,7 +1478,8 @@ function filesView() {
     view.append(h('div', { class: 'dock' }, h('div', null,
       h('button', { class: 'btn ghost sq48', onclick: () => { UI.fsel.clear(); UI.fselMode = false; render(false); }, 'aria-label': 'Cancel' }, icon('x', 18)),
       one && S.files[one] && cur && h('button', { class: 'btn ghost', onclick: () => { node.icon = S.files[one].mid; UI.fsel.clear(); UI.fselMode = false; upd(); toast('Folder icon updated'); } }, 'Icon'),
-      h('button', { class: 'btn pri' + (n ? '' : ' off'), onclick: makePdf }, icon('pdf', 18), 'Make PDF'),
+      h('button', { class: 'btn pri' + (n ? '' : ' off'), onclick: async () => { if (!n) return; const t = await pickFolder(`Move ${n} item${n === 1 ? '' : 's'} to…`, [...UI.fsel]); if (t !== undefined) moveItems([...UI.fsel], t); } }, icon('move', 18), 'Move'),
+      h('button', { class: 'btn ghost' + (n ? '' : ' off'), onclick: makePdf }, icon('pdf', 18), 'PDF'),
       h('button', { class: 'btn dng' + (n ? '' : ' off'), onclick: deleteSelected }, icon('trash', 18), n ? String(n) : ''))));
   }
   return view;
@@ -1410,10 +1566,12 @@ function itemMenu(kind, it) {
     { icon: 'edit', label: 'Rename / change icon', fn: () => editFolder(it) },
     { icon: 'move', label: 'Move to…', fn: move },
     { icon: 'sword', label: 'Use in a tournament (as one character)', fn: () => { const mids = kidsOf(it.id).files.map(f => f.mid); if (!mids.length) return toast('This folder has no images or videos directly inside it'); useInTournament(mids, it.name); } },
+    { icon: 'slides', label: 'Play slideshow', fn: () => slideshowFolder(it.id) },
     { icon: 'pdf', label: 'Make PDF', fn: pdf },
     { icon: 'trash', label: 'Delete folder', danger: true, fn: del }
   ] : kind === 'pdf' ? [
     { icon: 'pdf', label: 'Open', fn: () => openPdf(it) },
+    { icon: 'slides', label: 'Play as slideshow', fn: () => openSlideshow(it.sections.flatMap(c => c.mids), 0, it.name) },
     { icon: 'edit', label: 'Rename', fn: rename },
     { icon: 'move', label: 'Move to…', fn: move },
     { icon: 'trash', label: 'Delete PDF', danger: true, fn: del }
@@ -1586,6 +1744,112 @@ document.addEventListener('paste', e => {
   if (!got.links.length && !files.length) return;
   e.preventDefault(); putPasted(got);
 });
+/* ============ slideshow ============ */
+function slideshowFolder(id) {
+  const all = []; const walk = pid => { const k = kidsOf(pid); k.files.forEach(f => all.push(f.mid)); k.folders.forEach(f => walk(f.id)); };
+  walk(id);
+  if (!all.length) return toast('No images or videos here yet');
+  openSlideshow(all, 0, id ? S.nodes[id].name : 'Files');
+}
+function openSlideshow(mids, start = 0, title = '') {
+  mids = mids.filter(m => M[m]); if (!mids.length) return toast('Nothing to show');
+  let i = start, playing = true, timer = null, sound = false, dur = 4000, t0 = 0, left = 0;
+  layer('full', (el, api) => {
+    el.classList.add('viewer', 'slides');
+    const stage = h('div', { class: 'sstage' });
+    const many = mids.length > 40;
+    const bars = h('div', { class: 'sbars' }, many ? h('div', { class: 'sbar' }, h('i')) : mids.map(() => h('div', { class: 'sbar' }, h('i'))));
+    const cnt = h('div', { class: 'scnt' });
+    const pp = h('button', { class: 'ibtn', 'aria-label': 'Play or pause', onclick: e => { e.stopPropagation(); toggle(); } });
+    const snd = h('button', { class: 'ibtn', 'aria-label': 'Sound', onclick: e => { e.stopPropagation(); sound = !sound; const v = stage.querySelector('.slide.on video'); if (v) v.muted = !sound; drawBtns(); } });
+    const spd = h('button', { class: 'btn ghost sm', onclick: e => { e.stopPropagation(); dur = dur === 4000 ? 7000 : dur === 7000 ? 2500 : 4000; drawBtns(); if (playing) restart(); } });
+    const drawBtns = () => { pp.replaceChildren(icon(playing ? 'pause' : 'play', 22)); snd.replaceChildren(icon(sound ? 'vol' : 'mute', 22)); spd.textContent = (dur / 1000) + 's'; };
+    function barState() {
+      const list = [...bars.children];
+      if (many) { list[0].firstChild.style.cssText = `transition:none;transform:scaleX(${(i + 1) / mids.length})`; return; }
+      list.forEach((b, k) => { const f = b.firstChild; f.style.transition = 'none'; f.style.transform = `scaleX(${k < i ? 1 : 0})`; });
+    }
+    function animBar(ms) {
+      if (many) return; const f = bars.children[i].firstChild;
+      f.style.transition = 'none'; f.style.transform = `scaleX(${1 - ms / Math.max(ms, 1) * 1 + (dur - ms) / dur})`; void f.offsetWidth;
+      f.style.transition = `transform ${ms}ms linear`; f.style.transform = 'scaleX(1)';
+    }
+    function show(k, dir = 1) {
+      clearTimeout(timer); i = (k + mids.length) % mids.length;
+      const m = M[mids[i]], old = stage.querySelector('.slide.on');
+      const media = m.kind === 'video' ? h('video', { src: m.url, playsinline: true, autoplay: true, poster: m.poster || null }) : h('img', { src: m.url, alt: '', referrerpolicy: m.remote ? 'no-referrer' : null });
+      if (m.kind === 'video') { media.muted = !sound; media.play().catch(() => { }); media.addEventListener('ended', () => playing && show(i + 1)); }
+      const sl = h('div', { class: 'slide' + (m.kind === 'image' ? ' kb' : ''), style: `--kb:${dur + 1200}ms` }, h('div', { class: 'sbg', style: m.kind === 'image' ? `background-image:url("${m.url}")` : (m.poster ? `background-image:url("${m.poster}")` : '') }), media);
+      stage.append(sl); requestAnimationFrame(() => requestAnimationFrame(() => sl.classList.add('on')));
+      if (old) { old.classList.remove('on'); old.classList.add('off'); const ov = old.querySelector('video'); ov && ov.pause(); setTimeout(() => old.remove(), 700); }
+      cnt.textContent = `${i + 1} / ${mids.length}${title ? ' • ' + title : ''}`;
+      barState(); if (playing) schedule(dur);
+      if (!playing && m.kind === 'video') media.pause();
+    }
+    function schedule(ms) {
+      const m = M[mids[i]]; t0 = Date.now(); left = ms;
+      if (m.kind === 'video') { if (!many) { const f = bars.children[i].firstChild; const v = stage.querySelector('.slide:last-child video'); const tick = () => { if (!v.isConnected) return; f.style.transition = 'none'; f.style.transform = `scaleX(${v.duration ? v.currentTime / v.duration : 0})`; if (playing) requestAnimationFrame(tick); }; requestAnimationFrame(tick); } return; }
+      animBar(ms); timer = setTimeout(() => show(i + 1), ms);
+    }
+    function restart() { clearTimeout(timer); schedule(dur); }
+    function toggle() {
+      playing = !playing; drawBtns(); const v = stage.querySelector('.slide.on video') || stage.querySelector('.slide:last-child video');
+      if (playing) { if (v) v.play().catch(() => { }); schedule(M[mids[i]].kind === 'video' ? 0 : Math.max(600, left - 0)); }
+      else { clearTimeout(timer); left = Math.max(600, left - (Date.now() - t0)); if (v) v.pause(); if (!many) { const f = bars.children[i].firstChild, cs = getComputedStyle(f).transform; f.style.transition = 'none'; f.style.transform = cs; } }
+    }
+    stage.addEventListener('click', e => { const x = e.clientX / innerWidth; if (x < .3) show(i - 1, -1); else if (x > .7) show(i + 1); else toggle(); });
+    let x0 = null;
+    stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { e.preventDefault(); show(i + (dx < 0 ? 1 : -1)); } });
+    const key = e => { if (e.key === 'ArrowRight') show(i + 1); else if (e.key === 'ArrowLeft') show(i - 1); else if (e.key === ' ') { e.preventDefault(); toggle(); } else if (e.key === 'Escape') api.close(); };
+    document.addEventListener('keydown', key);
+    api.onclose = () => { clearTimeout(timer); playing = false; document.removeEventListener('keydown', key); el.querySelectorAll('video').forEach(v => v.pause()); };
+    el.append(stage, h('div', { class: 'stop' }, bars, h('div', { class: 'row', style: 'gap:8px' }, h('button', { class: 'ibtn', 'aria-label': 'Close', onclick: () => api.close() }, icon('x')), cnt, spd, snd, pp)));
+    drawBtns(); show(start);
+  });
+}
+
+/* ============ duplicate finder ============ */
+async function fingerprint(mid) {
+  const m = M[mid]; if (!m) return null; if (m.fp) return m.fp;
+  if (m.remote) return (m.fp = 'u:' + m.url);
+  try {
+    const b = await (await fetch(m.url)).blob(), n = b.size, part = 65536;
+    const bufs = [await b.slice(0, part).arrayBuffer(), await b.slice(Math.max(0, n - part)).arrayBuffer(), await b.slice(Math.floor(n / 2), Math.floor(n / 2) + 4096).arrayBuffer()];
+    let h1 = 0x811c9dc5; for (const buf of bufs) { const a = new Uint8Array(buf); for (let k = 0; k < a.length; k++) { h1 ^= a[k]; h1 = Math.imul(h1, 16777619) >>> 0; } }
+    return (m.fp = n + ':' + h1.toString(16));
+  } catch (e) { return null; }
+}
+async function findDuplicates() {
+  const files = Object.values(S.files); if (files.length < 2) return toast('Not enough files to compare yet');
+  toast(`Checking ${files.length} files…`, 60000);
+  const groups = {};
+  for (const f of files) { const fp = await fingerprint(f.mid); if (fp) (groups[fp] = groups[fp] || []).push(f); }
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const dups = Object.values(groups).filter(g => g.length > 1).map(g => g.sort(byAdded));
+  if (!dups.length) return toast('No duplicates found 🎉', 3000);
+  sheet((p, api) => {
+    const keep = dups.map(() => 0);
+    const list = h('div', { style: 'display:flex;flex-direction:column;gap:12px' });
+    const extras = () => dups.reduce((a, g) => a + g.length - 1, 0);
+    const delGroup = gi => { dups[gi].forEach((f, k) => { if (k !== keep[gi]) delete S.files[f.id]; }); };
+    const allBtn = h('button', { class: 'btn dng block' });
+    function draw() {
+      if (!dups.length) { api.close(); gc(); upd(); toast('Duplicates removed'); return; }
+      list.replaceChildren(...dups.map((g, gi) => h('div', { class: 'card dupc' },
+        h('div', { class: 'rsub', style: 'margin-bottom:8px' }, `${g.length} copies — tap the one to keep`),
+        h('div', { class: 'pickrow' }, g.map((f, k) => h('div', { class: 'dupi' },
+          h('div', { class: 'pk' + (keep[gi] === k ? ' cur' : ''), onclick: () => { keep[gi] = k; draw(); } }, fitEl(f.mid, { thumb: true }), keep[gi] === k ? h('span', { class: 'pkb' }, 'Keep') : null),
+          h('div', { class: 'dupn' }, f.name), h('div', { class: 'dupn mut' }, f.parent ? pathOf(f.parent).replace(/^Files \/ /, '') : 'Files')))),
+        h('button', { class: 'btn ghost sm', style: 'margin-top:10px', onclick: () => { delGroup(gi); dups.splice(gi, 1); keep.splice(gi, 1); gc(); upd(); draw(); } }, icon('trash', 16), `Delete ${g.length - 1} extra${g.length > 2 ? 's' : ''}`))));
+      allBtn.replaceChildren(icon('trash', 18), `Delete all ${extras()} extras`);
+    }
+    allBtn.onclick = async () => { if (!(await confirmBox({ title: `Delete ${extras()} duplicate${extras() === 1 ? '' : 's'}?`, text: 'One copy of each is kept (the one marked Keep).' }))) return; dups.forEach((g, gi) => delGroup(gi)); dups.length = 0; draw(); };
+    p.append(h('h2', null, 'Duplicates'), h('div', { class: 'hint' }, `${dups.length} picture${dups.length === 1 ? '' : 's'}/video${dups.length === 1 ? '' : 's'} appear more than once. Checked every folder.`), allBtn, list);
+    draw();
+  });
+}
+
 async function addFilesHere() {
   const f = await pickFiles('image/*,video/*'); if (!f.length) return;
   const parent = S.folder ?? null, ids = ingest(f);
@@ -1598,6 +1862,8 @@ function filesMenu() {
     { icon: 'folder', label: 'New folder', fn: newFolder },
     { icon: 'upload', label: 'Add images / videos', fn: addFilesHere },
     { icon: 'paste', label: 'Paste images', fn: pasteHere },
+    { icon: 'slides', label: 'Slideshow', fn: () => slideshowFolder(S.folder ?? null) },
+    { icon: 'copy', label: 'Find duplicates', fn: findDuplicates },
     { icon: 'trophy', label: 'Multi add files from tournament', fn: importFromTournament },
     { icon: 'tag', label: 'Multi name', fn: multiNameSheet },
     { icon: 'list', label: S.sort === 'added' ? 'Sort: order added (tap for by name)' : 'Sort: by name 1, 2, 3 (tap for order added)', fn: () => { S.sort = S.sort === 'added' ? 'name' : 'added'; upd(); toast(S.sort === 'added' ? 'Sorted by order added' : 'Sorted by name'); } },
@@ -1779,6 +2045,7 @@ document.addEventListener('keydown', e => {
     if (S.draft) { if (S.draft.players && S.draft.players.length) { const t = Object.assign(newTour('Tournament 1'), S.draft); t.name = 'Tournament 1'; S.tours.unshift(t); S.cur = t.id; S.tn = 1; } delete S.draft; }
     for (const r of await IDB.all()) M[r.id] = r.blob ? { url: URL.createObjectURL(r.blob), kind: r.kind, name: r.name, lm: r.lm || 0 } : { url: r.href, kind: r.kind, name: r.name, lm: r.lm || 0, remote: true };
     Object.keys(M).filter(id => M[id].remote).forEach(upgradeLink);
+    try { const ps = await IDB.posters(); for (const id in ps) if (M[id]) M[id].poster = URL.createObjectURL(ps[id]); } catch (e) { }
   } catch (e) { persist = false; }
   render(true);
   const refs = new Set(); const addP = p => p.media.forEach(m => refs.add(m));
