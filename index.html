@@ -481,6 +481,7 @@ function h(tag, props, ...kids) {
   return el;
 }
 const IC = {
+  paste: '<path d="M200,32H163.74a47.92,47.92,0,0,0-71.48,0H56A16,16,0,0,0,40,48V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm-72,0a32,32,0,0,1,32,32H96A32,32,0,0,1,128,32Zm72,184H56V48H82.75A47.93,47.93,0,0,0,80,64v8a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V64a47.93,47.93,0,0,0-2.75-16H200Z"/>',
   dots: '<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>',
   sparkle: '<path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"/>',
   move: '<path d="M229.66,109.66l-48,48a8,8,0,0,1-11.32-11.32L204.69,112H128a88.1,88.1,0,0,0-88,88,8,8,0,0,1-16,0A104.11,104.11,0,0,1,128,96h76.69L170.34,61.66a8,8,0,0,1,11.32-11.32l48,48A8,8,0,0,1,229.66,109.66Z"/>',
@@ -799,8 +800,12 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.7.1';
+const VERSION = '0.8';
 const CHANGELOG = [
+  { v: '0.8', title: 'Paste from anywhere', items: [
+    'Copy a picture on any website (long-press → Copy), then in Files tap ☰ → Paste images',
+    'It goes into the folder you have open',
+    'On a computer, Ctrl/⌘+V works too'] },
   { v: '0.7.1', title: 'PDF fix', items: [
     'PDF pages now really show their images and videos — they were being squashed flat',
     'PDFs stay inside the app: the export button is gone'] },
@@ -1493,6 +1498,43 @@ async function deleteSelected() {
   UI.fsel.forEach(id => { if (S.files[id]) delete S.files[id]; else if (S.pdfs[id]) delete S.pdfs[id]; else if (S.nodes[id]) removeNode(id); });
   UI.fsel.clear(); UI.fselMode = false; gc(); upd();
 }
+/* ============ paste from other websites ============ */
+const asFiles = blobs => blobs.map((b, i) => b instanceof File && b.name ? b : new File([b], `Pasted image${blobs.length > 1 ? ' ' + (i + 1) : ''}.${(b.type.split('/')[1] || 'png').replace('jpeg', 'jpg').replace('quicktime', 'mov')}`, { type: b.type, lastModified: Date.now() }));
+async function blobFromUrl(u) {
+  try { const r = await fetch(u, { mode: 'cors' }); const b = await r.blob(); return /^(image|video)\//.test(b.type) ? b : null; } catch (e) { return null; }
+}
+/* reads what you copied (an image, or a link to one). iPhone shows a small “Paste” bubble to tap first. */
+async function readClipboard() {
+  if (!navigator.clipboard || !navigator.clipboard.read) { toast('This browser can’t read copied images from a button. On a computer press Ctrl/⌘+V instead.', 4500); return null; }
+  let items;
+  try { items = await navigator.clipboard.read(); } catch (e) { toast('Paste was cancelled or not allowed', 3000); return null; }
+  const out = []; let text = '';
+  for (const it of items) {
+    const t = it.types.find(x => /^(image|video)\//.test(x));
+    if (t) { try { out.push(await it.getType(t)); } catch (e) { } }
+    else if (it.types.includes('text/plain')) { try { text = (await (await it.getType('text/plain')).text()).trim(); } catch (e) { } }
+  }
+  if (!out.length && /^https?:\/\/\S+$/i.test(text)) { const b = await blobFromUrl(text); if (b) out.push(b); else { toast('That’s a link, and the site won’t let its picture be downloaded. Long-press the picture and choose “Copy” instead.', 5500); return null; } }
+  if (!out.length) { toast('Nothing to paste. Long-press a picture on another site, tap “Copy”, then come back.', 4500); return null; }
+  return asFiles(out);
+}
+function putPasted(files) {
+  const parent = S.folder ?? null, ids = ingest(files);
+  ids.forEach(mid => { const id = uid(); S.files[id] = { id, mid, name: M[mid].name, parent, order: S.seq++ }; });
+  upd(); toast(`Pasted ${ids.length} into ${parent ? '“' + S.nodes[parent].name + '”' : 'Files'}`);
+}
+async function pasteHere() { const f = await readClipboard(); if (f) putPasted(f); }
+/* Ctrl/⌘+V on a computer: goes into the open folder in Files */
+document.addEventListener('paste', async e => {
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  const cd = e.clipboardData; if (!cd) return;
+  let files = [...cd.files].filter(f => /^(image|video)\//.test(f.type));
+  if (!files.length) { const u = cd.getData('text/plain').trim(); if (/^https?:\/\/\S+$/i.test(u)) { const b = await blobFromUrl(u); if (b) files = [b]; } }
+  if (!files.length) return;
+  e.preventDefault(); files = asFiles(files);
+  if (S.tab !== 'files') S.tab = 'files';
+  putPasted(files);
+});
 async function addFilesHere() {
   const f = await pickFiles('image/*,video/*'); if (!f.length) return;
   const parent = S.folder ?? null, ids = ingest(f);
@@ -1504,6 +1546,7 @@ function filesMenu() {
   menuSheet(node ? node.name : 'Files', [
     { icon: 'folder', label: 'New folder', fn: newFolder },
     { icon: 'upload', label: 'Add images / videos', fn: addFilesHere },
+    { icon: 'paste', label: 'Paste images', fn: pasteHere },
     { icon: 'trophy', label: 'Multi add files from tournament', fn: importFromTournament },
     { icon: 'tag', label: 'Multi name', fn: multiNameSheet },
     { icon: 'list', label: S.sort === 'added' ? 'Sort: order added (tap for by name)' : 'Sort: by name 1, 2, 3 (tap for order added)', fn: () => { S.sort = S.sort === 'added' ? 'name' : 'added'; upd(); toast(S.sort === 'added' ? 'Sorted by order added' : 'Sorted by name'); } },
