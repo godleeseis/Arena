@@ -308,6 +308,56 @@ label.fl{display:block;margin-bottom:8px;font-size:12px;line-height:16px;font-we
   .rise,.rise.in{transform:none}
   .orb{animation:none}
 }
+
+/* fit any image: contained, with its own blurred colours behind it */
+.fit{position:relative;width:100%;height:100%;overflow:hidden;display:flex;background:#050505}
+.fit::before{content:"";position:absolute;inset:-32px;background:var(--bgimg,none) center/cover no-repeat;filter:blur(32px) saturate(1.4) brightness(.55);transform:scale(1.1)}
+.fit>img,.fit>video{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+.dmedia{height:clamp(200px,calc((100dvh - 380px)/2),520px)}
+.dmedia img,.dmedia video{object-fit:contain}
+.rhero-media img,.rhero-media video{object-fit:contain}
+.duel.side{grid-template-columns:1fr 1fr;gap:8px}
+.duel.side .dmedia{height:clamp(280px,calc(100dvh - 400px),680px)}
+.duel.side .dfoot{flex-direction:column;align-items:stretch;gap:8px;padding:12px}
+.duel.side .dname{font-size:16px;line-height:24px}
+.duel.side .dpick{justify-content:center}
+/* home */
+.sec{display:flex;align-items:center;gap:12px;margin:16px 0 8px;font:700 14px/20px var(--font);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.sec .ic{color:var(--tx)}
+.ghead{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px;font-size:18px;line-height:28px;font-weight:600;cursor:pointer;transition:transform .4s var(--spring),border-color .35s var(--ease)}
+.ghead:active{transform:scale(.98)}
+.gname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}
+.gcount{color:var(--mut);font-weight:500}
+.gchev{display:inline-flex;color:var(--mut);transition:transform .5s var(--ease)}
+.ghead:not(.shut) .gchev{transform:rotate(180deg)}
+.gwrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .6s var(--ease),opacity .4s var(--ease)}
+.gwrap>div{overflow:hidden;min-height:0;padding:0 8px}
+.gwrap.closed{grid-template-rows:0fr;opacity:0}
+.tcard{cursor:pointer}
+.tag.ok{background:rgba(159,199,184,.2);color:var(--acc)}
+.btnTag{border:0;color:var(--mut);cursor:pointer;gap:4px;transition:background-color .35s var(--ease),color .35s var(--ease)}
+@media(hover:hover) and (pointer:fine){.btnTag:hover{background:var(--g3);color:var(--tx)}}
+.ring{position:relative;width:64px;height:64px;flex:none;color:var(--acc)}
+.ring svg{display:block}
+.ring .arc{animation:ringfill 1.2s var(--ease) both}
+@keyframes ringfill{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--o)}}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font:600 13px var(--mono);color:var(--tx)}
+.sbottom .avs{flex:1;margin-left:8px}
+#tabs{gap:2px;padding:6px}
+#tabs button{min-width:52px;padding:0 14px}
+#tabs button.on{padding:0 20px 0 14px}
+
+/* name and Pick sit under the picture so the whole image stays visible */
+.dshade{display:none}
+.dfoot{position:relative;left:auto;right:auto;bottom:auto;background:rgba(10,10,10,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:12px 16px}
+.dname{font-size:18px;line-height:24px}
+.duel.side .dfoot{padding:12px}
+
+/* battle: compact header so both pictures fit on one screen */
+.compact .top{padding-top:16px;gap:8px}
+.compact .toprow h1{font-size:28px;line-height:32px}
+.compact .dmedia{height:clamp(160px,calc((100dvh - 440px)/2),520px)}
+.compact .duel.side .dmedia{height:clamp(260px,calc(100dvh - 390px),680px)}
 </style>
 </head>
 <body>
@@ -369,7 +419,12 @@ const IC = {
   users: '<path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1-7.37-4.89,8,8,0,0,1,0-6.22A8,8,0,0,1,192,112a24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.84,8,57,57,0,0,0-98.16,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/>',
   sword: '<path d="M216,32H152a8,8,0,0,0-6.34,3.12l-64,83.21L72,108.69a16,16,0,0,0-22.64,0l-12.69,12.7a16,16,0,0,0,0,22.63l20,20-28,28a16,16,0,0,0,0,22.63l12.69,12.68a16,16,0,0,0,22.62,0l28-28,20,20a16,16,0,0,0,22.64,0l12.69-12.7a16,16,0,0,0,0-22.63l-9.64-9.64,83.21-64A8,8,0,0,0,224,104V40A8,8,0,0,0,216,32ZM52.69,216,40,203.32l28-28L80.68,188Zm70.61-8L48,132.71,60.7,120,136,195.31ZM208,100.06l-81.74,62.88L115.32,152l50.34-50.34a8,8,0,0,0-11.32-11.31L104,140.68,93.07,129.74,155.94,48H208Z"/>',
   crown: '<path d="M239.75,90.81c0,.11,0,.21-.07.32L217,195a16,16,0,0,1-15.72,13H54.71A16,16,0,0,1,39,195L16.32,91.13c0-.11-.05-.21-.07-.32A16,16,0,0,1,44,77.39l33.67,36.29,35.8-80.29a1,1,0,0,0,0-.1,16,16,0,0,1,29.06,0,1,1,0,0,0,0,.1l35.8,80.29L212,77.39a16,16,0,0,1,27.71,13.42Z"/>',
-  down: '<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>'
+  down: '<path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/>',
+  house: '<path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/>',
+  columns: '<path d="M104,32H64A16,16,0,0,0,48,48V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32Zm0,176H64V48h40ZM192,32H152a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,192,32Zm0,176H152V48h40Z"/>',
+  rows: '<path d="M208,136H48a16,16,0,0,0-16,16v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,56H48V152H208v40Zm0-144H48A16,16,0,0,0,32,64v40a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48Zm0,56H48V64H208v40Z"/>',
+  folderopen: '<path d="M245,110.64A16,16,0,0,0,232,104H216V88a16,16,0,0,0-16-16H130.67L102.94,51.2a16.14,16.14,0,0,0-9.6-3.2H40A16,16,0,0,0,24,64V208h0a8,8,0,0,0,8,8H211.1a8,8,0,0,0,7.59-5.47l28.49-85.47A16.05,16.05,0,0,0,245,110.64ZM93.34,64,123.2,86.4A8,8,0,0,0,128,88h72v16H69.77a16,16,0,0,0-15.18,10.94L40,158.7V64Zm112,136H43.1l26.67-80H232Z"/>',
+  restart: '<path d="M240,56v48a8,8,0,0,1-8,8H184a8,8,0,0,1,0-16H211.4L184.81,71.64l-.25-.24a80,80,0,1,0-1.67,114.78,8,8,0,0,1,11,11.63A95.44,95.44,0,0,1,128,224h-1.32A96,96,0,1,1,195.75,60L224,85.8V56a8,8,0,1,1,16,0Z"/>'
 };
 function icon(n, sz = 22) { return h('span', { class: 'ic', html: `<svg viewBox="0 0 256 256" width="${sz}" height="${sz}" fill="currentColor" aria-hidden="true">${IC[n]}</svg>` }); }
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
@@ -463,11 +518,11 @@ window.addEventListener('pagehide', saveNow);
 const M = {};           // media id -> {url, kind, name, lm}
 const HOLD = new Set(); // media ids protected from cleanup
 const UI = { selSaved: new Set(), fsel: new Set(), fselMode: false, nameMode: null, sound: false };
-const newDraft = () => ({ id: uid(), stage: 'setup', players: [], matches: [], picks: [], createdAt: Date.now() });
-const defaultState = () => ({ v: 1, tab: 'tourney', folder: null, seq: 1, tcount: 0, draft: newDraft(), saved: [], nodes: {}, files: {} });
+const newTour = (name, cat) => ({ id: uid(), name, cat: cat || 'Uncategorized', stage: 'setup', players: [], matches: [], picks: [], createdAt: Date.now(), updatedAt: Date.now() });
+const defaultState = () => ({ v: 2, tab: 'home', folder: null, seq: 1, tcount: 0, tours: [], cur: null, saved: [], nodes: {}, files: {}, collapsed: {}, layout: 'stack' });
 let S = defaultState();
-const D = () => S.draft;
-const player = id => D().players.find(p => p.id === id);
+const D = () => S.tours.find(t => t.id === S.cur) || null;
+const player = id => { const d = D(); return d && d.players.find(p => p.id === id); };
 
 function kindOf(f) { return /^video/.test(f.type) || /\.(mp4|mov|m4v|webm|avi|mkv)$/i.test(f.name) ? 'video' : 'image'; }
 function ingest(files) {
@@ -483,7 +538,7 @@ function ingest(files) {
 function gc() {
   const used = new Set(HOLD);
   const addP = p => p.media.forEach(m => used.add(m));
-  D().players.forEach(addP);
+  S.tours.forEach(t => t.players.forEach(addP));
   S.saved.forEach(r => { r.players.forEach(addP); r.snap.forEach(addP); });
   Object.values(S.files).forEach(f => used.add(f.mid));
   Object.values(S.nodes).forEach(n => n.icon && used.add(n.icon));
@@ -511,6 +566,11 @@ function mediaEl(mid, o = {}) {
     return v;
   }
   return h('img', { src: m.url, class: o.cls, decoding: 'async', draggable: 'false', alt: '' });
+}
+function fitEl(mid, o = {}) {
+  const m = M[mid], box = h('div', { class: 'fit' });
+  if (m && m.kind === 'image') box.style.setProperty('--bgimg', `url("${m.url}")`);
+  box.append(mediaEl(mid, o)); return box;
 }
 const vbadge = mid => M[mid] && M[mid].kind === 'video' ? h('div', { class: 'vb' }, icon('play', 11)) : null;
 const thumbOf = p => p.media.length ? mediaEl(p.media[Math.min(p.icon || 0, p.media.length - 1)], { thumb: true }) : h('div', { class: 'missing' }, icon('image', 20));
@@ -621,48 +681,121 @@ function finalize(d) {
   return { results, players };
 }
 const cloneP = p => ({ id: uid(), name: p.name, prev: p.prev || '', prev2: p.prev2 || '', media: p.media.slice(), icon: p.icon || 0 });
-async function replaceDraft(players, why) {
-  if (D().players.length && !(await confirmBox({ title: 'Replace current tournament?', text: 'Your current tournament will be replaced. ' + (why || ''), ok: 'Replace', danger: false }))) return false;
-  S.draft = newDraft(); S.draft.players = players; S.tab = 'tourney';
-  gc(); upd(true); return true;
+function openTour(id, anim = true) { S.cur = id; S.tab = 'tourney'; UI.fselMode = false; UI.nameMode = null; upd(anim); }
+function spawnTour(players, name) {
+  const t = newTour(name); t.players = players; S.tours.unshift(t); openTour(t.id); return true;
 }
-function upd(anim) { saveSoon(); render(anim); }
+async function replaceDraft(players, name) { return spawnTour(players, name); }
+async function newTournament() {
+  const name = await ask({ title: 'New tournament', value: `Tournament ${(S.tn = (S.tn || 0) + 1)}`, ok: 'Create' });
+  if (!name) { S.tn--; return; }
+  const t = newTour(name); S.tours.unshift(t); openTour(t.id);
+}
+function upd(anim) { const d = D(); if (d && S.tab === 'tourney') d.updatedAt = Date.now(); saveSoon(); render(anim); }
+function ago(ts) {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`;
+  const hr = Math.floor(m / 60); if (hr < 24) return `${hr} hour${hr === 1 ? '' : 's'} ago`;
+  const dd = Math.floor(hr / 24); if (dd < 30) return `${dd} day${dd === 1 ? '' : 's'} ago`;
+  const mo = Math.floor(dd / 30); return `about ${mo} month${mo === 1 ? '' : 's'} ago`;
+}
 
 /* ============ views: shared ============ */
-function topbar(title, sub, toolbar, eyebrow) {
+function topbar(title, sub, toolbar, eyebrow, right) {
   return h('div', { class: 'topwrap' }, h('div', { class: 'top' },
     eyebrow && h('div', { class: 'eyebrow' }, icon(eyebrow[0], 16), eyebrow[1]),
-    h('div', { class: 'toprow' }, h('h1', null, title)),
+    h('div', { class: 'toprow' }, h('h1', null, title), right),
     sub && (typeof sub === 'string' ? h('div', { class: 'sub' }, sub) : sub), toolbar));
 }
 const tb = (ic, label, fn, cls = '') => h('button', { class: 'btn ghost ' + cls, onclick: fn }, icon(ic, 18), label);
 
+/* ============ home ============ */
+function ringEl(p) {
+  const C = 2 * Math.PI * 24;
+  return h('div', { class: 'ring', style: `--c:${C};--o:${C * (1 - p)}`, html: `<svg viewBox="0 0 56 56" width="64" height="64"><circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/><circle class="arc" cx="28" cy="28" r="24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" transform="rotate(-90 28 28)"/></svg><span>${Math.round(p * 100)}%</span>` });
+}
+function tourStats(t) {
+  const n = t.players.length, r = t.players.length ? Math.min(...t.players.map(p => p.media.length)) : 0;
+  const total = t.matches.length || r * n * (n - 1) / 2, done = t.picks.length;
+  return { n, total, done, p: t.stage === 'results' ? 1 : total ? done / total : 0 };
+}
+async function pickCategory(t) {
+  const cats = [...new Set(['Uncategorized', ...S.tours.map(x => x.cat)])];
+  menuSheet('Category', [...cats.map(c => ({ icon: c === t.cat ? 'check' : 'folder', label: c, fn: () => { t.cat = c; upd(); } })),
+    { icon: 'plus', label: 'New category', fn: async () => { const v = await ask({ title: 'New category', placeholder: 'For example Action or Dark', ok: 'Create' }); if (v) { t.cat = v; upd(); } } }]);
+}
+function tourCard(t) {
+  const st = tourStats(t), label = { setup: 'Setup', battle: 'In progress', results: 'Finished' }[t.stage];
+  return h('div', { class: 'card tcard rise', onclick: () => openTour(t.id) },
+    h('div', { class: 'row' },
+      h('div', { class: 'grow' }, h('div', { class: 'sname' }, t.name),
+        h('div', { class: 'tags' }, h('span', { class: 'tag' + (t.stage === 'results' ? ' ok' : '') }, label), h('span', { class: 'tag mutt' }, ago(t.updatedAt)),
+          h('button', { class: 'tag mutt btnTag', onclick: e => { e.stopPropagation(); pickCategory(t); } }, icon('folder', 14), t.cat))),
+      h('button', { class: 'ibtn dngi', onclick: async e => { e.stopPropagation(); if (await confirmBox({ title: `Delete “${t.name}”?`, text: 'Its characters, battles and results are removed.' })) { await removeTour(t.id); upd(); } }, 'aria-label': 'Delete tournament' }, icon('trash', 20))),
+    h('div', { class: 'row sbottom' }, ringEl(st.p),
+      h('div', { class: 'avs' }, t.players.slice(0, 5).map(p => h('div', { class: 'avc' }, p.media.length ? mediaEl(p.media[Math.min(p.icon || 0, p.media.length - 1)], { thumb: true }) : null)), t.players.length > 5 && h('div', { class: 'avc more' }, '+' + (t.players.length - 5))),
+      h('div', { class: 'srt' }, `${st.n} player${st.n === 1 ? '' : 's'}`, h('br'), `${st.done}/${st.total || 0}`)),
+    h('div', { class: 'btns' },
+      h('button', { class: 'btn pri', onclick: e => { e.stopPropagation(); openTour(t.id); } }, icon('play', 18), t.stage === 'results' ? 'View results' : t.stage === 'battle' ? 'Continue' : 'Open'),
+      t.stage !== 'setup' ? h('button', { class: 'btn ghost', style: 'flex:0 0 56px', onclick: async e => { e.stopPropagation(); if (await confirmBox({ title: `Restart “${t.name}”?`, text: 'All picks are cleared and the battles start again.', ok: 'Restart', danger: false })) { t.matches = makeMatches(t.players.map(p => p.id), Math.min(...t.players.map(p => p.media.length))); t.picks = []; t.stage = 'battle'; t.celebrated = false; t.updatedAt = Date.now(); upd(); } }, 'aria-label': 'Restart tournament' }, icon('restart', 20)) : null));
+}
+function homeView() {
+  const tours = S.tours.slice().sort((a, b) => b.updatedAt - a.updatedAt);
+  const view = h('div', { class: 'view' }, topbar('Home', tours.length ? `${tours.length} ongoing` : 'Nothing running yet.', null, ['house', 'Welcome back'],
+    h('button', { class: 'btn pri sm', onclick: newTournament }, icon('plus', 16), 'New')));
+  const wrap = h('div', { class: 'wrap' }); view.append(wrap);
+  if (!tours.length) wrap.append(h('div', { class: 'empty' }, icon('sword', 40), h('b', null, 'No tournaments yet'), h('div', null, 'Start one, add your characters and their images or videos, then pick the winners.'),
+    h('div', { class: 'btns', style: 'width:100%;max-width:340px' }, h('button', { class: 'btn pri', onclick: newTournament }, icon('plus', 18), 'New tournament'))));
+  else {
+    wrap.append(h('div', { class: 'sec' }, icon('trophy', 22), `Your tournaments (${tours.length})`));
+    const cats = [...new Set(tours.map(t => t.cat))];
+    cats.forEach(c => {
+      const list = tours.filter(t => t.cat === c), closed = !!S.collapsed[c];
+      const body = h('div', { class: 'gwrap' + (closed ? ' closed' : '') }, h('div', null, list.map(tourCard)));
+      const head = h('button', { class: 'card ghead', 'aria-expanded': String(!closed), onclick: () => { const x = body.classList.toggle('closed'); S.collapsed[c] = x; head.setAttribute('aria-expanded', String(!x)); head.classList.toggle('shut', x); saveSoon(); } },
+        icon('folderopen', 24), h('span', { class: 'gname' }, c), h('span', { class: 'gcount' }, `(${list.length})`), h('span', { class: 'gchev' }, icon('down', 22)));
+      if (closed) head.classList.add('shut');
+      wrap.append(head, body);
+    });
+  }
+  if (S.saved.length) wrap.append(h('button', { class: 'card ghead', style: 'margin-top:24px', onclick: () => { S.tab = 'saved'; upd(true); } }, icon('trophy', 24), h('span', { class: 'gname' }, 'Saved results'), h('span', { class: 'gcount' }, `(${S.saved.length})`), h('span', { class: 'gchev', style: 'transform:rotate(-90deg)' }, icon('down', 22))));
+  return view;
+}
+
 /* ============ tournament view ============ */
 function tourneyView() {
   const d = D();
-  const title = { setup: 'Tournament', battle: 'Battle', results: 'Results' }[d.stage];
+  if (!d) return h('div', { class: 'view' }, topbar('Tournament', 'Nothing is open right now.', null, ['sword', 'Round robin']),
+    h('div', { class: 'wrap' }, h('div', { class: 'empty' }, icon('sword', 40), h('b', null, 'No tournament open'),
+      h('div', null, S.tours.length ? 'Open one from Home, or start a new one.' : 'Start a tournament, add your characters and pick the winners.'),
+      h('div', { class: 'btns', style: 'width:100%;max-width:340px' }, h('button', { class: 'btn pri', onclick: newTournament }, icon('plus', 18), 'New tournament'),
+        S.tours.length ? h('button', { class: 'btn ghost', onclick: () => { S.tab = 'home'; upd(true); } }, icon('house', 18), 'Go to Home') : null))));
   const toolbar = d.stage === 'battle' ? null : h('div', { class: 'toolbar' },
     tb('trash', 'Delete', onDelete, 'dng'),
     tb('save', 'Save', onSave, d.stage === 'results' ? 'pri' : 'off'),
     tb('layers', 'Bulk media', onBulk, d.stage === 'setup' ? '' : 'off'));
   const order = ['setup', 'battle', 'results'], cur = order.indexOf(d.stage);
   const sub = h('ol', { class: 'steps', style: `--p:${cur / 2}` }, ['Set up', 'Battle', 'Results'].map((t, i) => h('li', { class: i < cur ? 'done' : i === cur ? 'on' : '' }, h('span', null, i < cur ? icon('check', 14) : String(i + 1)), h('span', null, t))));
-  const view = h('div', { class: 'view' }, topbar(title, sub, toolbar, ['sword', 'Round robin']), h('div', { class: 'wrap' }, d.stage === 'setup' ? setupBody() : d.stage === 'battle' ? battleBody() : resultsBody()));
+  const rn = h('button', { class: 'ibtn fill', onclick: async () => { const v = await ask({ title: 'Rename tournament', value: d.name }); if (v) { d.name = v; upd(); } }, 'aria-label': 'Rename tournament' }, icon('edit', 20));
+  const battle = d.stage === 'battle';
+  const view = h('div', { class: 'view' + (battle ? ' compact' : '') }, topbar(d.name, battle ? null : sub, toolbar, battle ? null : ['sword', 'Round robin'], rn), h('div', { class: 'wrap' }, d.stage === 'setup' ? setupBody() : d.stage === 'battle' ? battleBody() : resultsBody()));
   if (d.stage === 'setup') view.append(startDock());
   return view;
 }
+async function removeTour(id) { S.tours = S.tours.filter(t => t.id !== id); if (S.cur === id) S.cur = null; gc(); }
 async function onDelete() {
-  if (!(await confirmBox({ title: 'Delete this tournament?', text: 'The characters, battles and results currently on screen are removed. Your saved tournaments and files are not affected.' }))) return;
-  S.draft = newDraft(); gc(); upd(true);
+  const d = D(); if (!d) return;
+  if (!(await confirmBox({ title: `Delete “${d.name}”?`, text: 'Its characters, battles and results are removed. Saved tournaments and files are not affected.' }))) return;
+  await removeTour(d.id); S.tab = 'home'; upd(true);
 }
 async function onSave() {
   const d = D();
   if (d.stage !== 'results') return toast('Finish the tournament first, then save it');
-  const name = await ask({ title: 'Save tournament', value: `Tournament ${S.tcount + 1}`, hint: 'Characters take their new rank as a name and keep the old one as Previous name.', ok: 'Save' });
+  const name = await ask({ title: 'Save tournament', value: d.name, hint: 'Characters take their new rank as a name and keep the old one as Previous name.', ok: 'Save' });
   if (!name) return;
   const fin = finalize(d);
   S.saved.unshift({ id: uid(), name, savedAt: Date.now(), snap: d.players.map(p => ({ ...p, media: p.media.slice() })), matches: d.matches, picks: d.picks, results: fin.results, players: fin.players });
-  S.tcount++; S.draft = newDraft(); upd(true);
+  S.tcount++; S.tours = S.tours.filter(t => t.id !== d.id); S.cur = null; S.tab = 'home'; upd(true);
   toast(`Saved “${name}”. Find it in the Saved tab.`);
 }
 function onBulk() {
@@ -780,27 +913,28 @@ function battleBody() {
   const d = D(), i = d.picks.length, m = d.matches[i], A = player(m.a), B = player(m.b);
   const pts = standings(d.players, d.matches.slice(0, i), d.picks).reduce((o, r) => (o[r.p.id] = r.pts, o), {});
   const side = P => h('div', { class: 'dcard', role: 'button', tabindex: 0, onclick: () => choose(P.id), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(P.id); } }, 'aria-label': 'Pick ' + P.name },
-    h('div', { class: 'dmedia' }, mediaEl(P.media[m.r], { autoplay: true, loop: true, sound: UI.sound })),
+    h('div', { class: 'dmedia' }, fitEl(P.media[m.r], { autoplay: true, loop: true, sound: UI.sound })),
     h('div', { class: 'dshade' }),
     h('div', { class: 'dfoot' }, h('div', { class: 'grow' }, h('span', { class: 'dname' }, P.name), h('span', { class: 'chip' }, pts1(pts[P.id]))), h('div', { class: 'dpick' }, icon('check', 14), 'Pick')));
   return h('div', null,
     h('div', { class: 'row' }, h('div', { class: 'grow' }, h('div', { class: 'title-3' }, `Battle ${m.r + 1} of ${minRounds(d)}`), h('div', { class: 'rsub' }, `Match ${i + 1} of ${d.matches.length}`)),
+      h('button', { class: 'ibtn fill', onclick: () => { S.layout = S.layout === 'side' ? 'stack' : 'side'; upd(); }, 'aria-label': 'Switch layout' }, icon(S.layout === 'side' ? 'rows' : 'columns', 20)),
       h('button', { class: 'ibtn fill', onclick: () => { UI.sound = !UI.sound; render(false); }, 'aria-label': 'Toggle sound' }, icon(UI.sound ? 'vol' : 'mute', 20)),
       h('button', { class: 'ibtn fill' + (i ? '' : ' off'), onclick: undo, 'aria-label': 'Undo last pick' }, icon('replay', 20)),
       h('button', { class: 'ibtn fill dngi', onclick: onDelete, 'aria-label': 'Delete tournament' }, icon('trash', 20))),
     h('div', { class: 'prog' }, h('i', { style: `transform:scaleX(${i / d.matches.length})` })),
-    h('div', { class: 'duel' }, side(A), side(B), h('div', { class: 'vs' }, 'VS')));
+    h('div', { class: 'duel' + (S.layout === 'side' ? ' side' : '') }, side(A), side(B), h('div', { class: 'vs' }, 'VS')));
 }
 function resultsBody() {
   const d = D(), fin = finalize(d), body = h('div', null);
   body.append(h('div', { class: 'actions', style: 'margin-top:8px' },
     h('button', { class: 'btn pri', onclick: () => openReplay(d.players, d.matches, d.picks) }, icon('replay', 18), 'Watch replay'),
-    h('button', { class: 'btn ghost', onclick: async () => { if (await confirmBox({ title: 'Start over with new names?', text: 'This tournament is not saved yet. Press Save first to keep it.', ok: 'Start over', danger: false })) { S.draft = newDraft(); S.draft.players = fin.players; gc(); upd(true); } } }, icon('sword', 18), 'Redo with new names')));
+    h('button', { class: 'btn ghost', onclick: async () => { if (await confirmBox({ title: 'Start over with new names?', text: 'This tournament is not saved yet. Press Save first to keep it.', ok: 'Start over', danger: false })) { d.players = fin.players; d.stage = 'setup'; d.matches = []; d.picks = []; d.celebrated = false; upd(true); } } }, icon('sword', 18), 'Redo with new names')));
   fin.results.forEach((r, i) => {
     const p = player(r.pid), col = tierColor(tierIdx(r.rank)), info = `${pts1(r.pts)} • ${p.media.length} ${p.media.length === 1 ? 'video/image' : 'videos/images'}`;
     const edit = h('button', { class: 'ibtn fill', onclick: () => renamePlayer(p), 'aria-label': 'Edit name' }, icon('edit', 20));
     if (i === 0) body.append(h('div', { class: 'rhero rise', style: `--tc:${col}` },
-      h('div', { class: 'rhero-media', onclick: () => p.media.length && openResultMedia(p) }, thumbOf(p)), h('div', { class: 'rhero-shade' }),
+      h('div', { class: 'rhero-media', onclick: () => p.media.length && openResultMedia(p) }, p.media.length ? fitEl(p.media[Math.min(p.icon || 0, p.media.length - 1)], {}) : thumbOf(p)), h('div', { class: 'rhero-shade' }),
       h('div', { class: 'rhero-body' }, h('span', { class: 'crown' }, icon('crown', 22)), h('div', { class: 'rlabel', style: `color:${col}` }, r.label), h('div', { class: 'rsub' }, `Was: ${r.oldName}`), h('div', { class: 'rsub' }, info)), edit));
     else body.append(h('div', { class: 'rrow rise' },
       h('div', { class: 'rank' }, String(i + 1)),
@@ -893,10 +1027,10 @@ function savedView() {
   }
   return view;
 }
-async function redo(r) { if (await replaceDraft(r.players.map(cloneP), '')) { UI.selSaved.clear(); render(true); toast('Ready. Characters have their new names.'); } }
+async function redo(r) { spawnTour(r.players.map(cloneP), `${r.name} redo`); UI.selSaved.clear(); toast('Ready. Characters have their new names.'); }
 async function combine(recs) {
   const players = recs.slice().reverse().flatMap(r => r.players.map(cloneP));
-  if (await replaceDraft(players, `Combining ${recs.length} tournaments.`)) { UI.selSaved.clear(); render(true); toast(`${players.length} characters combined`); }
+  spawnTour(players, `Combined ${recs.length} tournaments`); UI.selSaved.clear(); toast(`${players.length} characters combined`);
 }
 function openSaved(r) {
   layer('full', (el, api) => {
@@ -1132,10 +1266,10 @@ function confetti() {
 }
 
 /* ============ shell ============ */
-const TABS = [['tourney', 'Tournament', 'sword'], ['saved', 'Saved', 'trophy'], ['files', 'Files', 'folder']];
+const TABS = [['home', 'Home', 'house'], ['tourney', 'Tournament', 'sword'], ['saved', 'Saved', 'trophy'], ['files', 'Files', 'folder']];
 function render(anim) {
   const main = $('#main'), sc = main.scrollTop;
-  const view = S.tab === 'tourney' ? tourneyView() : S.tab === 'saved' ? savedView() : filesView();
+  const view = S.tab === 'home' ? homeView() : S.tab === 'tourney' ? tourneyView() : S.tab === 'saved' ? savedView() : filesView();
   if (anim) view.classList.add('enter');
   main.replaceChildren(view);
   main.scrollTop = anim ? 0 : sc;
@@ -1146,13 +1280,13 @@ function render(anim) {
     }, { root: main, threshold: 0.05 });
     rises.forEach(r => io.observe(r));
   } else rises.forEach(r => r.classList.add('in', 'settled'));
-  if (anim && S.tab === 'tourney' && D().stage === 'results' && !D().celebrated) { D().celebrated = true; setTimeout(confetti, 350); }
+  if (anim && S.tab === 'tourney' && D() && D().stage === 'results' && !D().celebrated) { D().celebrated = true; setTimeout(confetti, 350); }
   const tabs = $('#tabs');
   if (!tabs.children.length) TABS.forEach(([id, label, ic]) => tabs.append(h('button', { 'data-t': id, onclick: () => { if (S.tab !== id) { S.tab = id; UI.fselMode = false; UI.nameMode = null; upd(true); } } }, icon(ic, 24), h('span', { class: 'lbl' }, label))));
   [...tabs.children].forEach(b => { const on = b.dataset.t === S.tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
 }
 document.addEventListener('keydown', e => {
-  if (S.tab !== 'tourney' || D().stage !== 'battle' || document.querySelector('.layer')) return;
+  if (S.tab !== 'tourney' || !D() || D().stage !== 'battle' || document.querySelector('.layer')) return;
   const d = D(), m = d.matches[d.picks.length]; if (!m) return;
   if (e.key === 'ArrowLeft') choose(m.a); else if (e.key === 'ArrowRight') choose(m.b); else if (e.key === 'Backspace') undo();
 });
@@ -1162,12 +1296,12 @@ document.addEventListener('keydown', e => {
     let st = await IDB.get('state');
     if (!st) { try { const raw = localStorage.getItem('arena_state'); if (raw) st = JSON.parse(raw); } catch (e) { } }
     if (st) S = Object.assign(defaultState(), st);
+    if (S.draft) { if (S.draft.players && S.draft.players.length) { const t = Object.assign(newTour('Tournament 1'), S.draft); t.name = 'Tournament 1'; S.tours.unshift(t); S.cur = t.id; S.tn = 1; } delete S.draft; }
     for (const r of await IDB.all()) M[r.id] = { url: URL.createObjectURL(r.blob), kind: r.kind, name: r.name, lm: r.lm || 0 };
   } catch (e) { persist = false; }
-  S.draft.rounds = undefined;
   render(true);
   const refs = new Set(); const addP = p => p.media.forEach(m => refs.add(m));
-  S.draft.players.forEach(addP); S.saved.forEach(r => r.players.forEach(addP)); Object.values(S.files).forEach(f => refs.add(f.mid)); Object.values(S.nodes).forEach(n => n.icon && refs.add(n.icon));
+  S.tours.forEach(t => t.players.forEach(addP)); S.saved.forEach(r => r.players.forEach(addP)); Object.values(S.files).forEach(f => refs.add(f.mid)); Object.values(S.nodes).forEach(n => n.icon && refs.add(n.icon));
   const lost = [...refs].filter(id => !M[id]).length;
   if (lost && persist) setTimeout(() => toast(`${lost} file${lost === 1 ? '' : 's'} from last time ${lost === 1 ? "wasn't" : "weren't"} stored on this device. Add them again.`, 7000), 800);
   if (!persist) $('#main').firstChild.querySelector('.top')?.append(h('div', { class: 'nostore' }, "This browser isn't allowing local storage here, so your work only lasts until you close the page."));
