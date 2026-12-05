@@ -664,7 +664,7 @@ function mediaEl(mid, o = {}) {
     if (o.autoplay) { v.autoplay = true; setTimeout(() => v.play().catch(() => { }), 50); }
     return v;
   }
-  return h('img', { src: m.url, class: o.cls, decoding: 'async', draggable: 'false', alt: '' });
+  return h('img', { src: m.url, class: o.cls, decoding: 'async', draggable: 'false', alt: '', referrerpolicy: m.remote ? 'no-referrer' : null });
 }
 function fitEl(mid, o = {}) {
   const m = M[mid], box = h('div', { class: 'fit' });
@@ -804,6 +804,7 @@ const VERSION = '0.8';
 const CHANGELOG = [
   { v: '0.8', title: 'Paste from anywhere', items: [
     'Copy a picture on any website (long-press → Copy), then in Files tap ☰ → Paste images',
+    'Works when you highlight part of a page with several pictures and tap Copy — every picture comes in',
     'It goes into the folder you have open',
     'On a computer, Ctrl/⌘+V works too'] },
   { v: '0.7.1', title: 'PDF fix', items: [
@@ -1500,40 +1501,90 @@ async function deleteSelected() {
 }
 /* ============ paste from other websites ============ */
 const asFiles = blobs => blobs.map((b, i) => b instanceof File && b.name ? b : new File([b], `Pasted image${blobs.length > 1 ? ' ' + (i + 1) : ''}.${(b.type.split('/')[1] || 'png').replace('jpeg', 'jpg').replace('quicktime', 'mov')}`, { type: b.type, lastModified: Date.now() }));
-async function blobFromUrl(u) {
-  try { const r = await fetch(u, { mode: 'cors' }); const b = await r.blob(); return /^(image|video)\//.test(b.type) ? b : null; } catch (e) { return null; }
+async function blobFromUrl(u, ms = 8000) {
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    const r = await fetch(u, { mode: 'cors', signal: c.signal, referrerPolicy: 'no-referrer' }); clearTimeout(t);
+    if (!r.ok) return null; const b = await r.blob(); return /^(image|video)\//.test(b.type) ? b : null;
+  } catch (e) { return null; }
 }
-/* reads what you copied (an image, or a link to one). iPhone shows a small “Paste” bubble to tap first. */
+const isVid = u => /\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(u);
+/* pull every picture (and video) out of copied web page content */
+function mediaFromHtml(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html'), out = [], seen = new Set();
+  const add = (u, kind) => { if (!u) return; u = u.trim(); if (!/^(https?:|data:image|data:video)/i.test(u) || seen.has(u)) return; seen.add(u); out.push({ url: u, kind: kind || (isVid(u) || /^data:video/i.test(u) ? 'video' : 'image') }); };
+  const best = ss => { if (!ss) return null; let top = null, w = -1; ss.split(',').forEach(part => { const [u, d] = part.trim().split(/\s+/); const n = parseFloat(d) || 1; if (u && n > w) { w = n; top = u; } }); return top; };
+  doc.querySelectorAll('img, picture source[srcset], video, video source').forEach(el => {
+    if (el.tagName === 'IMG') {
+      const wA = parseInt(el.getAttribute('width')), hA = parseInt(el.getAttribute('height'));
+      if ((wA && wA < 40) || (hA && hA < 40)) return; // icons and tracking pixels
+      const src = el.getAttribute('src') || '', lazy = el.getAttribute('data-src') || el.getAttribute('data-original') || el.getAttribute('data-lazy-src') || best(el.getAttribute('data-srcset'));
+      const big = best(el.getAttribute('srcset'));
+      add(lazy && (!src || /^data:/.test(src)) ? lazy : big || src, 'image');
+    } else if (el.tagName === 'SOURCE' && el.parentElement && el.parentElement.tagName === 'PICTURE') { /* the <img> inside picture is enough */ }
+    else if (el.tagName === 'VIDEO') add(el.getAttribute('src'), 'video');
+    else if (el.tagName === 'SOURCE') add(el.getAttribute('src'), 'video');
+  });
+  doc.querySelectorAll('a[href]').forEach(a => { const u = a.getAttribute('href'); if (/\.(jpe?g|png|gif|webp|avif|heic)(\?|#|$)/i.test(u) || isVid(u)) add(u); });
+  return out;
+}
+function linksFromText(t) { return (t || '').split(/\s+/).filter(u => /^https?:\/\/\S+\.(jpe?g|png|gif|webp|avif|heic|mp4|mov|m4v|webm)(\?\S*)?$/i.test(u)).map(u => ({ url: u, kind: isVid(u) ? 'video' : 'image' })); }
+/* reads what you copied: a picture, or a selection of a web page with pictures in it */
 async function readClipboard() {
-  if (!navigator.clipboard || !navigator.clipboard.read) { toast('This browser can’t read copied images from a button. On a computer press Ctrl/⌘+V instead.', 4500); return null; }
+  if (!navigator.clipboard || !navigator.clipboard.read) { toast('This browser can’t read the clipboard from a button. On a computer press Ctrl/⌘+V instead.', 4500); return null; }
   let items;
   try { items = await navigator.clipboard.read(); } catch (e) { toast('Paste was cancelled or not allowed', 3000); return null; }
-  const out = []; let text = '';
+  const blobs = []; let html = '', text = '';
   for (const it of items) {
-    const t = it.types.find(x => /^(image|video)\//.test(x));
-    if (t) { try { out.push(await it.getType(t)); } catch (e) { } }
-    else if (it.types.includes('text/plain')) { try { text = (await (await it.getType('text/plain')).text()).trim(); } catch (e) { } }
+    for (const t of it.types) {
+      try {
+        if (/^(image|video)\//.test(t)) blobs.push(await it.getType(t));
+        else if (t === 'text/html') html += await (await it.getType(t)).text();
+        else if (t === 'text/plain' || t === 'text/uri-list') text += '\n' + await (await it.getType(t)).text();
+      } catch (e) { }
+    }
   }
-  if (!out.length && /^https?:\/\/\S+$/i.test(text)) { const b = await blobFromUrl(text); if (b) out.push(b); else { toast('That’s a link, and the site won’t let its picture be downloaded. Long-press the picture and choose “Copy” instead.', 5500); return null; } }
-  if (!out.length) { toast('Nothing to paste. Long-press a picture on another site, tap “Copy”, then come back.', 4500); return null; }
-  return asFiles(out);
+  return { blobs: blobs.slice(0, 1).length && !html ? blobs : [], links: html ? mediaFromHtml(html) : linksFromText(text), single: blobs };
 }
-function putPasted(files) {
-  const parent = S.folder ?? null, ids = ingest(files);
+/* a linked picture shows straight away; if that site allows it, a full copy is saved in the background */
+async function upgradeLink(id) {
+  const m = M[id]; if (!m || !m.remote) return;
+  const b = await blobFromUrl(m.url); if (!b || !M[id]) return;
+  const old = m.url; m.url = URL.createObjectURL(b); m.remote = false;
+  document.querySelectorAll(`img[src="${CSS.escape(old)}"]`).forEach(i => i.src = m.url);
+  if (persist) IDB.putOne({ id, blob: b, kind: m.kind, name: m.name, lm: m.lm }).catch(() => { });
+}
+async function ingestLinks(list, base) {
+  const ids = [];
+  for (const [i, x] of list.entries()) {
+    const id = uid(), name = `${base}${list.length > 1 ? ' ' + (i + 1) : ''}`;
+    if (/^data:/i.test(x.url)) { try { const b = await (await fetch(x.url)).blob(); ids.push(ingest(asFiles([b]))[0]); M[ids[ids.length - 1]].name = name; } catch (e) { } continue; }
+    M[id] = { url: x.url, kind: x.kind, name, lm: Date.now(), remote: true }; ids.push(id);
+    if (persist) IDB.putOne({ id, href: x.url, kind: x.kind, name, lm: M[id].lm }).catch(() => { });
+    upgradeLink(id);
+  }
+  return ids;
+}
+async function putPasted(got) {
+  if (!got) return;
+  const parent = S.folder ?? null;
+  let ids = [];
+  if (got.links.length) ids = await ingestLinks(got.links, 'Pasted');
+  else if (got.single.length) ids = ingest(asFiles(got.single));
+  if (!ids.length) return toast('No pictures found in what you copied. Select the part of the page with the pictures (or press and hold one picture), tap Copy, then try again.', 6000);
   ids.forEach(mid => { const id = uid(); S.files[id] = { id, mid, name: M[mid].name, parent, order: S.seq++ }; });
-  upd(); toast(`Pasted ${ids.length} into ${parent ? '“' + S.nodes[parent].name + '”' : 'Files'}`);
+  if (S.tab !== 'files') S.tab = 'files';
+  upd(); toast(`Pasted ${ids.length} picture${ids.length === 1 ? '' : 's'} into ${parent ? '“' + S.nodes[parent].name + '”' : 'Files'}`);
 }
-async function pasteHere() { const f = await readClipboard(); if (f) putPasted(f); }
+async function pasteHere() { putPasted(await readClipboard()); }
 /* Ctrl/⌘+V on a computer: goes into the open folder in Files */
-document.addEventListener('paste', async e => {
+document.addEventListener('paste', e => {
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
   const cd = e.clipboardData; if (!cd) return;
-  let files = [...cd.files].filter(f => /^(image|video)\//.test(f.type));
-  if (!files.length) { const u = cd.getData('text/plain').trim(); if (/^https?:\/\/\S+$/i.test(u)) { const b = await blobFromUrl(u); if (b) files = [b]; } }
-  if (!files.length) return;
-  e.preventDefault(); files = asFiles(files);
-  if (S.tab !== 'files') S.tab = 'files';
-  putPasted(files);
+  const files = [...cd.files].filter(f => /^(image|video)\//.test(f.type)), html = cd.getData('text/html');
+  const got = { links: html ? mediaFromHtml(html) : linksFromText(cd.getData('text/plain')), single: files, blobs: [] };
+  if (!got.links.length && !files.length) return;
+  e.preventDefault(); putPasted(got);
 });
 async function addFilesHere() {
   const f = await pickFiles('image/*,video/*'); if (!f.length) return;
@@ -1726,7 +1777,8 @@ document.addEventListener('keydown', e => {
     if (!st) { try { const raw = localStorage.getItem('arena_state'); if (raw) st = JSON.parse(raw); } catch (e) { } }
     if (st) S = Object.assign(defaultState(), st);
     if (S.draft) { if (S.draft.players && S.draft.players.length) { const t = Object.assign(newTour('Tournament 1'), S.draft); t.name = 'Tournament 1'; S.tours.unshift(t); S.cur = t.id; S.tn = 1; } delete S.draft; }
-    for (const r of await IDB.all()) M[r.id] = { url: URL.createObjectURL(r.blob), kind: r.kind, name: r.name, lm: r.lm || 0 };
+    for (const r of await IDB.all()) M[r.id] = r.blob ? { url: URL.createObjectURL(r.blob), kind: r.kind, name: r.name, lm: r.lm || 0 } : { url: r.href, kind: r.kind, name: r.name, lm: r.lm || 0, remote: true };
+    Object.keys(M).filter(id => M[id].remote).forEach(upgradeLink);
   } catch (e) { persist = false; }
   render(true);
   const refs = new Set(); const addP = p => p.media.forEach(m => refs.add(m));
