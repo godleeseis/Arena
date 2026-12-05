@@ -392,11 +392,12 @@ label.fl{display:block;margin-bottom:8px;font-size:12px;line-height:16px;font-we
 .view:has(.dock){padding-bottom:140px}
 .pdfb{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font:700 11px var(--mono);background:#e5483d;color:#fff}
 .tile.pdf .tbox{border-color:rgba(229,72,61,.5)}
-.pdfbody{display:flex;flex-direction:column;gap:14px;padding-bottom:120px}
+.pdfbody{display:block;padding-bottom:120px}
+.pdfbody>*{margin-bottom:14px}
 .pdfcover{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:28px 16px;border-radius:var(--r3);background:var(--g1);border:1px solid var(--bd)}
 .pdfsec{margin-top:10px;font-weight:700;font-size:18px;letter-spacing:-.02em;padding:0 4px}
-.pdfpage{position:relative;border-radius:14px;overflow:hidden;background:#0c0c0d;border:1px solid var(--bd)}
-.pdfmedia{display:block;width:100%;height:auto;min-height:160px;animation:pdfin .6s var(--ease) both}
+.pdfpage{position:relative;flex:none;border-radius:14px;overflow:hidden;background:#0c0c0d;border:1px solid var(--bd)}
+.pdfmedia{display:block;width:100%;height:auto;min-height:120px;animation:pdfin .6s var(--ease) both}
 @keyframes pdfin{from{opacity:0}to{opacity:1}}
 .pdfno{position:absolute;right:8px;bottom:8px;padding:2px 10px;border-radius:999px;font:600 11px var(--mono);background:rgba(0,0,0,.6);backdrop-filter:blur(8px);color:#fff}
 
@@ -448,6 +449,8 @@ body.dragging #main{overscroll-behavior:contain}
 .mitem.mpri{border-color:rgba(159,199,184,.45)}
 .mitem.mpri .ic{color:var(--acc)}
 .frow.here{opacity:.5}
+
+.pdfpage .missing{height:120px}
 </style>
 </head>
 <body>
@@ -796,8 +799,11 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.7';
+const VERSION = '0.7.1';
 const CHANGELOG = [
+  { v: '0.7.1', title: 'PDF fix', items: [
+    'PDF pages now really show their images and videos — they were being squashed flat',
+    'PDFs stay inside the app: the export button is gone'] },
   { v: '0.7', title: 'Move things around', items: [
     'What’s new card on Home (this one) — it updates with every version',
     '••• button under every folder, image, video and PDF: open, rename, move, use in a tournament, make a PDF, delete',
@@ -805,7 +811,7 @@ const CHANGELOG = [
     'PDF pages now show their images',
     'New PDFs go from worst to best; the circular-arrow button flips the order'] },
   { v: '0.6', title: 'PDFs', items: [
-    'Select folders or files and tap Make PDF to read them as one scrolling document, or download a real PDF',
+    'Select folders or files and tap Make PDF to read them as one scrolling document',
     'Renaming a file moves it — files are sorted by name (2 before 10). Switch to order added in the ☰ menu',
     'The Select bar no longer overlaps other buttons'] },
   { v: '0.5', title: 'Live leaderboard', items: [
@@ -1557,7 +1563,7 @@ async function makePdf() {
   const sections = collectSections(UI.fsel), pages = sections.reduce((a, c) => a + c.mids.length, 0);
   if (!pages) return toast('Select folders or files that have images or videos in them');
   const first = [...UI.fsel].map(id => S.nodes[id]).find(Boolean);
-  const name = await ask({ title: 'Make a PDF', value: first && UI.fsel.size === 1 ? first.name : 'Document', hint: `${pages} page${pages === 1 ? '' : 's'} from ${sections.length} section${sections.length === 1 ? '' : 's'}. You scroll down through them in the app.`, ok: 'Create' });
+  const name = await ask({ title: 'Make a PDF', value: first && UI.fsel.size === 1 ? first.name : 'Document', hint: `${pages} page${pages === 1 ? '' : 's'} from ${sections.length} section${sections.length === 1 ? '' : 's'}. You scroll down through them here in the app.`, ok: 'Create' });
   if (!name) return;
   sections.reverse(); /* worst to best: the last place comes first, 1st place is at the very end */
   const id = uid(); S.pdfs[id] = { id, name, parent: S.folder ?? null, order: S.seq++, sections, at: Date.now() };
@@ -1580,80 +1586,11 @@ function openPdf(d) {
         scroll.append(h('div', { class: 'pdfpage' }, media, h('div', { class: 'pdfno' }, `${k} / ${total}`)));
       });
     });
-    const dl = h('button', { class: 'ibtn', 'aria-label': 'Download PDF', onclick: async () => {
-      dl.classList.add('off'); const t = toast2('Building PDF…');
-      try { const blob = await buildPdf(d, n => t.set(`Building PDF… ${n}/${total}`)); t.done(); await savePdf(blob, d.name); }
-      catch (e) { t.done(); toast('Could not build the PDF: ' + (e.message || e)); }
-      dl.classList.remove('off');
-    } }, icon('upload', 20));
     const flip = h('button', { class: 'ibtn', 'aria-label': 'Reverse order', onclick: () => { d.sections.reverse(); upd(); api.close(); setTimeout(() => openPdf(d), 220); toast('Order reversed'); } }, icon('replay', 20));
-    el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), title, flip, dl,
+    el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), title, flip,
       h('button', { class: 'ibtn', 'aria-label': 'Rename', onclick: async () => { const v = await ask({ title: 'Rename PDF', value: d.name }); if (v) { d.name = v; title.textContent = v; upd(); } } }, icon('edit', 20)),
       h('button', { class: 'ibtn', style: 'color:var(--danger)', 'aria-label': 'Delete', onclick: async () => { if (await confirmBox({ title: `Delete “${d.name}”?`, text: 'The images and videos inside stay in their folders.' })) { delete S.pdfs[d.id]; gc(); api.close(); upd(); } } }, icon('trash', 20))), scroll);
   });
-}
-function toast2(msg) {
-  document.querySelectorAll('.toast').forEach(t => t.remove());
-  const t = h('div', { class: 'toast' }, msg); document.body.append(t);
-  return { set: m => { t.textContent = m; }, done: () => { t.classList.add('out'); setTimeout(() => t.remove(), 260); } };
-}
-async function savePdf(blob, name) {
-  const fn = (name.replace(/[^\w\- ]+/g, '').trim() || 'Document') + '.pdf';
-  try { const f = new File([blob], fn, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-  const a = h('a', { href: URL.createObjectURL(blob), download: fn }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-}
-/* a small real PDF writer: one page per image (video = a frame), a title page per section */
-async function frameJpeg(mid) {
-  const m = M[mid]; if (!m) return null;
-  let src, w, h0;
-  if (m.kind === 'video') {
-    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = m.url;
-    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('video')); setTimeout(() => no(new Error('video timeout')), 8000); });
-    v.currentTime = Math.min(0.5, (v.duration || 1) / 2); await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 2500); });
-    src = v; w = v.videoWidth; h0 = v.videoHeight;
-  } else {
-    const im = new Image(); im.src = m.url; await im.decode(); src = im; w = im.naturalWidth; h0 = im.naturalHeight;
-  }
-  if (!w || !h0) return null;
-  const sc = Math.min(1, 1800 / Math.max(w, h0)), cw = Math.round(w * sc), ch = Math.round(h0 * sc);
-  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d');
-  x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); x.drawImage(src, 0, 0, cw, ch);
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); c.width = c.height = 0;
-  return blob ? { data: new Uint8Array(await blob.arrayBuffer()), w: cw, h: ch } : null;
-}
-async function buildPdf(d, prog) {
-  const pages = []; let n = 0;
-  for (const c of d.sections) {
-    pages.push({ title: c.title });
-    for (const mid of c.mids) { try { const j = await frameJpeg(mid); if (j) pages.push(j); } catch (e) { } prog(++n); await new Promise(r => setTimeout(r, 0)); }
-  }
-  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
-  const put = b => { if (typeof b === 'string') b = enc.encode(b); parts.push(b); len += b.length; };
-  const obj = (id, body) => { offs[id] = len; put(`${id} 0 obj\n`); body.forEach(put); put('\nendobj\n'); };
-  const esc = t => t.replace(/[^\x20-\x7e]/g, c => c === '—' || c === '–' ? '-' : '?').replace(/([\\()])/g, '\\$1');
-  put('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
-  const kids = pages.map((_, i) => `${4 + i * 3} 0 R`).join(' ');
-  obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
-  obj(2, [`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`]);
-  obj(3, ['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>']);
-  pages.forEach((pg, i) => {
-    const pid = 4 + i * 3, cid = pid + 1, iid = pid + 2;
-    if (pg.title != null) {
-      const stream = `BT /F1 26 Tf 50 760 Td (${esc(pg.title).slice(0, 60)}) Tj ET`;
-      obj(pid, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${cid} 0 R >>`]);
-      obj(cid, [`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`]); obj(iid, ['null']);
-    } else {
-      const W = 595, H = Math.min(14000, Math.round(W * pg.h / pg.w)), stream = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
-      obj(pid, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`]);
-      obj(cid, [`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`]);
-      obj(iid, [`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.data.length} >>\nstream\n`, pg.data, '\nendstream']);
-    }
-  });
-  const count = 4 + pages.length * 3, xref = len;
-  put(`xref\n0 ${count}\n0000000000 65535 f \n`);
-  for (let i = 1; i < count; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
-  put(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
-  return new Blob(parts, { type: 'application/pdf' });
 }
 async function importFromTournament() {
   const rec = await pickTournament('Multi add from tournament'); if (!rec) return;
