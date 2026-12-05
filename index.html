@@ -358,6 +358,47 @@ label.fl{display:block;margin-bottom:8px;font-size:12px;line-height:16px;font-we
 .compact .toprow h1{font-size:28px;line-height:32px}
 .compact .dmedia{height:clamp(160px,calc((100dvh - 440px)/2),520px)}
 .compact .duel.side .dmedia{height:clamp(260px,calc(100dvh - 390px),680px)}
+
+/* v0.5 */
+.lbsec{margin-top:24px;padding-bottom:120px}
+.lbhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:-4px}
+.board.live{margin-top:12px}
+.brow .mv{flex:none;font:600 11px var(--mono);animation:mvin 2.6s var(--ease) both}
+.mv.u{color:#8fd3a8}.mv.d{color:#e59a8f}
+@keyframes mvin{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.brow.up{animation:bump 1s var(--ease)}
+.openhint{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:12px;color:var(--mut);font-size:13px;font-weight:500}
+.lrow.pr{flex-direction:column;align-items:stretch;gap:8px}
+.pickrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.pickrow::-webkit-scrollbar{display:none}
+.pk{position:relative;flex:0 0 84px;height:84px;border-radius:14px;overflow:hidden;border:2px solid transparent;transition:border-color .3s var(--ease),transform .4s var(--spring)}
+.pk:active{transform:scale(.94)}
+.pk.cur{border-color:var(--acc)}
+.pk .fit{border-radius:12px}
+.pkb{position:absolute;left:4px;bottom:4px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--acc);color:#0b0b0b;z-index:2}
+.swrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:var(--r2);background:var(--g1);border:1px solid var(--bd);font-size:14px;font-weight:500}
+.sw{width:44px;height:26px;border-radius:999px;background:var(--g2);position:relative;flex:none;transition:background .3s var(--ease)}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .35s var(--spring)}
+.sw.on{background:var(--acc)}.sw.on i{transform:translateX(18px)}
+.tbox .fit{position:absolute;inset:0}
+
+.fbody .actions{margin-bottom:14px}
+
+/* v0.6 */
+.dock>div{padding:8px;border-radius:24px;background:rgba(16,16,18,.86);border:1px solid var(--bd2);backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.dock .btn{min-width:0;padding-left:10px;padding-right:10px;box-shadow:none}
+.dock .btn.pri{box-shadow:none}
+.dock .btn.sq48{flex:0 0 48px;padding:0}
+.view:has(.dock){padding-bottom:140px}
+.pdfb{position:absolute;left:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font:700 11px var(--mono);background:#e5483d;color:#fff}
+.tile.pdf .tbox{border-color:rgba(229,72,61,.5)}
+.pdfbody{display:flex;flex-direction:column;gap:14px;padding-bottom:120px}
+.pdfcover{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:28px 16px;border-radius:var(--r3);background:var(--g1);border:1px solid var(--bd)}
+.pdfsec{margin-top:10px;font-weight:700;font-size:18px;letter-spacing:-.02em;padding:0 4px}
+.pdfpage{position:relative;border-radius:14px;overflow:hidden;background:#0c0c0d;border:1px solid var(--bd)}
+.pdfmedia{display:block;width:100%;height:auto;opacity:0;transition:opacity .6s var(--ease)}
+.pdfmedia.ld{opacity:1}
+.pdfno{position:absolute;right:8px;bottom:8px;padding:2px 10px;border-radius:999px;font:600 11px var(--mono);background:rgba(0,0,0,.6);backdrop-filter:blur(8px);color:#fff}
 </style>
 </head>
 <body>
@@ -388,6 +429,7 @@ function h(tag, props, ...kids) {
   return el;
 }
 const IC = {
+  pdf: '<path d="M224,152a8,8,0,0,1-8,8H192v16h16a8,8,0,0,1,0,16H192v16a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152ZM92,172a28,28,0,0,1-28,28H56v8a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8H64A28,28,0,0,1,92,172Zm-16,0a12,12,0,0,0-12-12H56v24h8A12,12,0,0,0,76,172Zm88,8a36,36,0,0,1-36,36H112a8,8,0,0,1-8-8V152a8,8,0,0,1,8-8h16A36,36,0,0,1,164,180Zm-16,0a20,20,0,0,0-20-20h-8v40h8A20,20,0,0,0,148,180ZM40,112V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88v24a8,8,0,0,1-16,0V96H152a8,8,0,0,1-8-8V40H56v72a8,8,0,0,1-16,0ZM160,80h28.69L160,51.31Z"/>',
   trash: '<path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/>',
   save: '<path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/>',
   layers: '<path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"/>',
@@ -519,7 +561,7 @@ const M = {};           // media id -> {url, kind, name, lm}
 const HOLD = new Set(); // media ids protected from cleanup
 const UI = { selSaved: new Set(), fsel: new Set(), fselMode: false, nameMode: null, sound: false };
 const newTour = (name, cat) => ({ id: uid(), name, cat: cat || 'Uncategorized', stage: 'setup', players: [], matches: [], picks: [], createdAt: Date.now(), updatedAt: Date.now() });
-const defaultState = () => ({ v: 2, tab: 'home', folder: null, seq: 1, tcount: 0, tours: [], cur: null, saved: [], nodes: {}, files: {}, collapsed: {}, layout: 'stack' });
+const defaultState = () => ({ v: 2, tab: 'home', folder: null, seq: 1, tcount: 0, tours: [], cur: null, saved: [], nodes: {}, files: {}, pdfs: {}, sort: 'name', collapsed: {}, layout: 'stack' });
 let S = defaultState();
 const D = () => S.tours.find(t => t.id === S.cur) || null;
 const player = id => { const d = D(); return d && d.players.find(p => p.id === id); };
@@ -541,6 +583,7 @@ function gc() {
   S.tours.forEach(t => t.players.forEach(addP));
   S.saved.forEach(r => { r.players.forEach(addP); r.snap.forEach(addP); });
   Object.values(S.files).forEach(f => used.add(f.mid));
+  Object.values(S.pdfs).forEach(d => d.sections.forEach(c => c.mids.forEach(m => used.add(m))));
   Object.values(S.nodes).forEach(n => n.icon && used.add(n.icon));
   const dead = Object.keys(M).filter(id => !used.has(id));
   dead.forEach(id => { URL.revokeObjectURL(M[id].url); delete M[id]; });
@@ -923,7 +966,25 @@ function battleBody() {
       h('button', { class: 'ibtn fill' + (i ? '' : ' off'), onclick: undo, 'aria-label': 'Undo last pick' }, icon('replay', 20)),
       h('button', { class: 'ibtn fill dngi', onclick: onDelete, 'aria-label': 'Delete tournament' }, icon('trash', 20))),
     h('div', { class: 'prog' }, h('i', { style: `transform:scaleX(${i / d.matches.length})` })),
-    h('div', { class: 'duel' + (S.layout === 'side' ? ' side' : '') }, side(A), side(B), h('div', { class: 'vs' }, 'VS')));
+    h('div', { class: 'duel' + (S.layout === 'side' ? ' side' : '') }, side(A), side(B), h('div', { class: 'vs' }, 'VS')),
+    liveBoard(d));
+}
+/* live leaderboard: re-ranks after every pick, rows glide to their new place */
+function liveBoard(d) {
+  const ROW = 58, st = standings(d.players, d.matches.slice(0, d.picks.length), d.picks), prev = UI.lastRank || {}, tid = d.id;
+  const board = h('div', { class: 'board live', style: `height:${st.length * ROW}px` });
+  const els = [];
+  st.forEach((r, i) => {
+    const old = prev.tid === tid && prev[r.p.id] != null ? prev[r.p.id] : i, col = tierColor(tierIdx(i)), up = old - i;
+    const e = h('div', { class: 'brow' + (up > 0 ? ' up' : up < 0 ? ' down' : ''), style: `height:${ROW - 8}px;transform:translateY(${old * ROW}px)` },
+      h('span', { class: 'rk' }, String(i + 1)), h('div', { class: 'bth' }, thumbOf(r.p)), h('span', { class: 'bname' }, r.p.name),
+      up ? h('span', { class: 'mv ' + (up > 0 ? 'u' : 'd') }, (up > 0 ? '▲' : '▼') + Math.abs(up)) : null,
+      h('span', { class: 'chip btier', style: `color:${col}` }, tierName(i)), h('span', { class: 'bpts' }, String(r.pts)));
+    els.push([e, i]); board.append(e);
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(([e, i]) => { e.style.transform = `translateY(${i * ROW}px)`; })));
+  UI.lastRank = { tid }; st.forEach((r, i) => UI.lastRank[r.p.id] = i);
+  return h('div', { class: 'lbsec' }, h('div', { class: 'lbhead' }, h('div', { class: 'title-3' }, 'Live leaderboard'), h('div', { class: 'rsub' }, `After ${d.picks.length} of ${d.matches.length}`)), board);
 }
 function resultsBody() {
   const d = D(), fin = finalize(d), body = h('div', null);
@@ -1014,16 +1075,14 @@ function savedView() {
       h('div', { class: 'row sbottom' },
         h('div', { class: 'avs' }, r.results.slice(0, 5).map(x => h('div', { class: 'avc' }, x.media.length ? mediaEl(x.media[Math.min(x.icon, x.media.length - 1)], { thumb: true }) : null)), more > 0 && h('div', { class: 'avc more' }, '+' + more)),
         h('div', { class: 'srt' }, `${r.players.length} players`, h('br'), `${rounds} battle${rounds === 1 ? '' : 's'}`)),
-      h('div', { class: 'btns' },
-        h('button', { class: 'btn pri', onclick: e => { e.stopPropagation(); redo(r); } }, icon('play', 18), 'Redo'),
-        h('button', { class: 'btn ghost', style: 'flex:0 0 56px', onclick: e => { e.stopPropagation(); openReplay(r.snap, r.matches, r.picks); }, 'aria-label': 'Replay' }, icon('replay', 20)))));
+      h('div', { class: 'openhint' }, 'Open leaderboard', icon('next', 16))));
   });
   if (sel.size) {
     const recs = S.saved.filter(r => sel.has(r.id));
     view.append(h('div', { class: 'dock' }, h('div', null,
       h('button', { class: 'btn dng', style: 'flex:0 0 auto', onclick: async () => { if (await confirmBox({ title: `Delete ${recs.length} saved tournament${recs.length > 1 ? 's' : ''}?` })) { S.saved = S.saved.filter(r => !sel.has(r.id)); sel.clear(); gc(); upd(); } }, 'aria-label': 'Delete' }, icon('trash', 18)),
       recs.length > 1 ? h('button', { class: 'btn pri', onclick: () => combine(recs) }, icon('merge', 18), `Combine ${recs.length}`)
-        : h('button', { class: 'btn pri', onclick: () => redo(recs[0]) }, icon('play', 18), 'Redo this tournament'))));
+        : h('button', { class: 'btn pri', onclick: () => openSaved(recs[0]) }, icon('trophy', 18), 'Open leaderboard'))));
   }
   return view;
 }
@@ -1039,7 +1098,7 @@ function openSaved(r) {
       head.textContent = r.name;
       body.replaceChildren(
         h('div', { class: 'actions' }, h('button', { class: 'btn pri', onclick: async () => { api.close(); await redo(r); } }, icon('replay', 18), 'Redo'), h('button', { class: 'btn ghost', onclick: () => openReplay(r.snap, r.matches, r.picks) }, icon('play', 18), 'Replay')),
-        r.results.map((x, i) => h('div', { class: 'rrow' + (i === 0 ? ' first' : '') },
+        ...r.results.map((x, i) => h('div', { class: 'rrow' + (i === 0 ? ' first' : '') },
           h('div', { class: 'rth', onclick: () => x.media.length && openViewer({ get: () => x.media, caption: k => `${x.label} · ${k + 1}/${x.media.length}` }) }, x.media.length ? mediaEl(x.media[Math.min(x.icon, x.media.length - 1)], { thumb: true }) : null),
           h('div', { class: 'grow' }, h('div', { class: 'rlabel', style: `color:${tierColor(tierIdx(x.rank))}` }, x.label), h('div', { class: 'rsub' }, `Was: ${x.oldName}`), h('div', { class: 'rsub' }, `${pts1(x.pts)} • ${x.media.length} ${x.media.length === 1 ? 'video/image' : 'videos/images'}`)))));
     }
@@ -1061,46 +1120,61 @@ function pickTournament(title = 'Choose a tournament') {
     });
   });
 }
-/* multi=true -> [{label, mid}] in rank order; multi=false -> one {label, mid} */
+/* multi=true -> [{label, mid, all:[mid…]}] in rank order; multi=false -> one {label, mid} */
 function pickResults(rec, multi) {
   return new Promise(res => {
     let fin = false; const finish = v => { if (!fin) { fin = true; res(v); } };
     sheet((p, api) => {
       api.onclose = () => finish(null);
-      const on = {}, ic = {};
+      const on = {}, ic = {}; let inside = true;
       rec.results.forEach(r => { on[r.pid] = true; ic[r.pid] = Math.min(r.icon, Math.max(0, r.media.length - 1)); });
       const list = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
-      const btn = h('button', { class: 'btn pri block' });
-      const out = r => ({ label: r.label, mid: r.media[ic[r.pid]] || null });
+      const btn = h('button', { class: 'btn pri block' }), allBtn = h('button', { class: 'btn ghost block' }), selBtn = h('button', { class: 'btn ghost sm' });
+      const out = r => ({ label: r.label, mid: r.media[ic[r.pid]] || null, all: inside ? r.media.slice() : [] });
+      const insideSw = h('button', { class: 'swrow', onclick: () => { inside = !inside; draw(); } });
       function draw() {
-        list.replaceChildren(...rec.results.map(r => h('div', { class: 'lrow' + (multi && on[r.pid] ? ' sel' : ''), onclick: () => { if (multi) { on[r.pid] = !on[r.pid]; draw(); } else { finish(out(r)); api.close(); } } },
-          multi && h('div', { class: 'chk' + (on[r.pid] ? ' on' : '') }, icon('check', 15)),
-          h('div', { class: 'grow' }, h('div', { style: `font-weight:500;color:${tierColor(tierIdx(r.rank))}` }, r.label), h('div', { class: 'rsub' }, `Was: ${r.oldName}`),
-            r.media.length ? h('div', { class: 'strip', style: 'padding:8px 0 0' }, r.media.map((mid, k) => h('div', { class: 'th', style: `flex-basis:56px;height:56px;border-radius:8px;${ic[r.pid] === k ? 'outline:3px solid var(--acc)' : ''}`, onclick: e => { e.stopPropagation(); ic[r.pid] = k; if (multi) on[r.pid] = true; if (!multi) { finish(out(r)); api.close(); } else draw(); } }, mediaEl(mid, { thumb: true })))) : null))));
+        list.replaceChildren(...rec.results.map(r => h('div', { class: 'lrow pr' + (multi && on[r.pid] ? ' sel' : ''), onclick: () => { if (multi) { on[r.pid] = !on[r.pid]; draw(); } else { finish(out(r)); api.close(); } } },
+          h('div', { class: 'row', style: 'gap:12px' },
+            multi && h('div', { class: 'chk' + (on[r.pid] ? ' on' : '') }, icon('check', 15)),
+            h('div', { class: 'grow' }, h('div', { style: `font-weight:600;color:${tierColor(tierIdx(r.rank))}` }, r.label), h('div', { class: 'rsub' }, `Was: ${r.oldName} • ${r.media.length} ${r.media.length === 1 ? 'file' : 'files'}`))),
+          r.media.length ? h('div', { class: 'pickrow' }, r.media.map((mid, k) => h('div', { class: 'pk' + (ic[r.pid] === k ? ' cur' : ''), onclick: e => { e.stopPropagation(); ic[r.pid] = k; if (multi) on[r.pid] = true; if (!multi) { finish(out(r)); api.close(); } else draw(); } },
+            fitEl(mid, { thumb: true }), ic[r.pid] === k ? h('span', { class: 'pkb' }, 'Icon') : null))) : null,
+          multi && r.media.length > 1 ? h('div', { class: 'rsub', style: 'padding-top:6px' }, 'Tap an image to make it this folder’s icon') : null)));
         const n = rec.results.filter(r => on[r.pid]).length;
-        btn.textContent = `Add ${n} folder${n === 1 ? '' : 's'}`; btn.disabled = !n;
+        btn.textContent = `Add ${n} selected`; btn.disabled = !n;
+        allBtn.replaceChildren(icon('layers', 18), `Add all ${rec.results.length} characters`);
+        selBtn.textContent = n === rec.results.length ? 'Select none' : 'Select all';
+        insideSw.replaceChildren(h('span', { class: 'sw' + (inside ? ' on' : '') }, h('i')), h('span', { class: 'grow' }, 'Also put every image/video inside each folder'));
       }
       btn.onclick = () => { finish(rec.results.filter(r => on[r.pid]).map(out)); api.close(); };
-      p.append(h('h2', null, rec.name), h('div', { class: 'hint' }, multi ? 'Each character becomes a folder named by its rank. If a character has more than one image/video, tap the one to use as the folder icon.' : 'Tap a name — or tap one of its images to use that as the icon too.'), list, multi && btn);
+      allBtn.onclick = () => { finish(rec.results.map(out)); api.close(); };
+      selBtn.onclick = () => { const all = rec.results.every(r => on[r.pid]); rec.results.forEach(r => on[r.pid] = !all); draw(); };
+      p.append(h('div', { class: 'row' }, h('h2', { class: 'grow' }, rec.name), multi && selBtn),
+        h('div', { class: 'hint' }, multi ? 'Each character becomes a folder named by its rank. Pick which image is the folder icon for each one.' : 'Tap a name — or tap one of its images to use that as the icon too.'),
+        multi && insideSw, list, multi && allBtn, multi && btn);
       draw();
     });
   });
 }
 
 /* ============ files view ============ */
-const byOrder = (a, b) => (a.order || 0) - (b.order || 0);
+const byAdded = (a, b) => (a.order || 0) - (b.order || 0);
+const byName = (a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true, sensitivity: 'base' }) || byAdded(a, b);
+/* names decide the order, so renaming 4 to 5 really moves it. While naming one by one, keep the order stable. */
+const sorter = () => (S.sort === 'added' || UI.nameMode) ? byAdded : byName;
 function kidsOf(parent) {
-  return { folders: Object.values(S.nodes).filter(n => n.parent === parent).sort(byOrder), files: Object.values(S.files).filter(f => f.parent === parent).sort(byOrder) };
+  const by = sorter(), at = o => Object.values(o).filter(n => n.parent === parent).sort(by);
+  return { folders: at(S.nodes), files: at(S.files), pdfs: at(S.pdfs) };
 }
 function pathOf(id) { const out = []; while (id) { const n = S.nodes[id]; if (!n) break; out.unshift(n.name); id = n.parent; } return ['Files', ...out].join(' / '); }
-function countIn(id) { const k = kidsOf(id); return k.folders.length + k.files.length; }
+function countIn(id) { const k = kidsOf(id); return k.folders.length + k.files.length + k.pdfs.length; }
 function removeNode(id) {
-  const k = kidsOf(id); k.folders.forEach(f => removeNode(f.id)); k.files.forEach(f => delete S.files[f.id]); delete S.nodes[id];
+  const k = kidsOf(id); k.folders.forEach(f => removeNode(f.id)); k.files.forEach(f => delete S.files[f.id]); k.pdfs.forEach(d => delete S.pdfs[d.id]); delete S.nodes[id];
 }
 function filesView() {
   const cur = S.folder; let node = cur && S.nodes[cur];
   if (cur && !node) { S.folder = null; return filesView(); }
-  const { folders, files } = kidsOf(cur ?? null);
+  const { folders, files, pdfs } = kidsOf(cur ?? null);
   const nm = UI.nameMode, selMode = UI.fselMode;
   const back = cur && h('button', { class: 'ibtn fill', onclick: () => { S.folder = node.parent ?? null; UI.fsel.clear(); UI.fselMode = false; UI.nameMode = null; upd(true); }, 'aria-label': 'Back' }, icon('back'));
   const right = h('div', { class: 'row', style: 'gap:8px' },
@@ -1111,31 +1185,39 @@ function filesView() {
   const wrap = h('div', { class: 'wrap' }); view.append(wrap);
   if (nm) wrap.append(h('div', { class: 'banner' }, h('div', { class: 'grow' }, 'Tap files in order. Next name: ', h('b', null, nameSeq(nm.pattern, nm.i))),
     h('button', { class: 'btn ghost sm' + (nm.stack.length ? '' : ' off'), onclick: nameUndo }, 'Undo'), h('button', { class: 'btn pri sm', onclick: nameDone }, 'Done')));
-  if (!folders.length && !files.length) wrap.append(h('div', { class: 'empty' }, icon('folder', 48), h('b', null, cur ? 'This folder is empty' : 'No folders yet'),
+  if (!folders.length && !files.length && !pdfs.length) wrap.append(h('div', { class: 'empty' }, icon('folder', 48), h('b', null, cur ? 'This folder is empty' : 'No folders yet'),
     h('div', null, 'Make a folder with an image or video as its icon, import characters from a tournament, or add files.'),
-    h('div', { class: 'btns', style: 'width:100%;max-width:340px' }, h('button', { class: 'btn pri', onclick: newFolder }, icon('plus', 18), 'New folder'), h('button', { class: 'btn ghost', onclick: addFilesHere }, icon('upload', 18), 'Add files'))));
+    selMode || nm ? null : h('div', { class: 'btns', style: 'width:100%;max-width:340px' }, h('button', { class: 'btn pri', onclick: newFolder }, icon('plus', 18), 'New folder'), h('button', { class: 'btn ghost', onclick: addFilesHere }, icon('upload', 18), 'Add files'))));
   const grid = h('div', { class: 'grid' }); wrap.append(grid);
   folders.forEach((n, i) => {
     const on = UI.fsel.has(n.id);
     grid.append(h('div', { class: 'tile folder rise', style: `--i:${Math.min(i, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(n.id) : UI.fsel.add(n.id); render(false); } else if (!nm) { S.folder = n.id; upd(true); } } },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
-      h('div', { class: 'tbox' }, n.icon && M[n.icon] ? mediaEl(n.icon, { thumb: true }) : h('div', { class: 'fglyph' }, icon('folder', 54)), n.icon ? vbadge(n.icon) : null),
+      h('div', { class: 'tbox' }, n.icon && M[n.icon] ? fitEl(n.icon, { thumb: true }) : h('div', { class: 'fglyph' }, icon('folder', 54)), n.icon ? vbadge(n.icon) : null),
       h('div', { class: 'tname' }, n.name), h('div', { class: 'tsub' }, countIn(n.id) + ' items')));
+  });
+  pdfs.forEach((d, i) => {
+    const on = UI.fsel.has(d.id), first = d.sections.flatMap(c => c.mids)[0], n = d.sections.reduce((a, c) => a + c.mids.length, 0);
+    grid.append(h('div', { class: 'tile pdf rise', style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(d.id) : UI.fsel.add(d.id); render(false); } else if (!nm) openPdf(d); } },
+      selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
+      h('div', { class: 'tbox' }, first && M[first] ? fitEl(first, { thumb: true }) : null, h('div', { class: 'pdfb' }, icon('pdf', 14), 'PDF')),
+      h('div', { class: 'tname' }, d.name), h('div', { class: 'tsub' }, n + ' pages')));
   });
   files.forEach((f, i) => {
     const on = UI.fsel.has(f.id), named = nm && nm.stack.findIndex(s => s.id === f.id);
     grid.append(h('div', { class: 'tile rise', style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => fileTap(f, files) },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       nm && named >= 0 && h('div', { class: 'badge' }, nm.start + named),
-      h('div', { class: 'tbox' }, mediaEl(f.mid, { thumb: true }), vbadge(f.mid)),
+      h('div', { class: 'tbox' }, fitEl(f.mid, { thumb: true }), vbadge(f.mid)),
       h('div', { class: 'tname' }, f.name)));
   });
   if (selMode) {
     const n = UI.fsel.size, one = n === 1 && [...UI.fsel][0];
     view.append(h('div', { class: 'dock' }, h('div', null,
-      h('button', { class: 'btn ghost', onclick: () => { UI.fsel.clear(); UI.fselMode = false; render(false); } }, 'Cancel'),
-      one && S.files[one] && cur && h('button', { class: 'btn ghost', onclick: () => { node.icon = S.files[one].mid; UI.fsel.clear(); UI.fselMode = false; upd(); toast('Folder icon updated'); } }, 'Set as icon'),
-      h('button', { class: 'btn dng' + (n ? '' : ' off'), onclick: deleteSelected }, icon('trash', 18), n ? `Delete ${n}` : 'Delete'))));
+      h('button', { class: 'btn ghost sq48', onclick: () => { UI.fsel.clear(); UI.fselMode = false; render(false); }, 'aria-label': 'Cancel' }, icon('x', 18)),
+      one && S.files[one] && cur && h('button', { class: 'btn ghost', onclick: () => { node.icon = S.files[one].mid; UI.fsel.clear(); UI.fselMode = false; upd(); toast('Folder icon updated'); } }, 'Icon'),
+      h('button', { class: 'btn pri' + (n ? '' : ' off'), onclick: makePdf }, icon('pdf', 18), 'Make PDF'),
+      h('button', { class: 'btn dng' + (n ? '' : ' off'), onclick: deleteSelected }, icon('trash', 18), n ? String(n) : ''))));
   }
   return view;
 }
@@ -1157,7 +1239,7 @@ function fileTap(f, files) {
 async function deleteSelected() {
   const n = UI.fsel.size; if (!n) return;
   if (!(await confirmBox({ title: `Delete ${n} item${n > 1 ? 's' : ''}?`, text: 'Folders are deleted together with everything inside them.' }))) return;
-  UI.fsel.forEach(id => { if (S.files[id]) delete S.files[id]; else if (S.nodes[id]) removeNode(id); });
+  UI.fsel.forEach(id => { if (S.files[id]) delete S.files[id]; else if (S.pdfs[id]) delete S.pdfs[id]; else if (S.nodes[id]) removeNode(id); });
   UI.fsel.clear(); UI.fselMode = false; gc(); upd();
 }
 async function addFilesHere() {
@@ -1173,7 +1255,8 @@ function filesMenu() {
     { icon: 'upload', label: 'Add images / videos', fn: addFilesHere },
     { icon: 'trophy', label: 'Multi add files from tournament', fn: importFromTournament },
     { icon: 'tag', label: 'Multi name', fn: multiNameSheet },
-    { icon: 'select', label: 'Select', fn: () => { UI.fselMode = true; UI.fsel.clear(); render(false); } },
+    { icon: 'list', label: S.sort === 'added' ? 'Sort: order added (tap for by name)' : 'Sort: by name 1, 2, 3 (tap for order added)', fn: () => { S.sort = S.sort === 'added' ? 'name' : 'added'; upd(); toast(S.sort === 'added' ? 'Sorted by order added' : 'Sorted by name'); } },
+    { icon: 'select', label: 'Select (make PDF, delete)', fn: () => { UI.fselMode = true; UI.fsel.clear(); render(false); } },
     node && { icon: 'edit', label: 'Edit this folder (name & icon)', fn: () => editFolder(node) },
     node && { icon: 'trash', label: 'Delete this folder', danger: true, fn: async () => { if (await confirmBox({ title: `Delete “${node.name}”?`, text: 'Everything inside it is deleted too.' })) { S.folder = node.parent ?? null; removeNode(node.id); gc(); upd(true); } } }
   ]);
@@ -1187,7 +1270,7 @@ function folderDialog({ title, name = '', icon: ic0 = null, ok = 'Save' }) {
       api.onclose = () => finish(null);
       const inp = h('input', { class: 'inp', value: name, placeholder: 'Folder name', autocomplete: 'off', enterkeyhint: 'done' });
       const prev = h('div', { class: 'tbox', style: 'width:84px;flex:none;border-radius:16px' });
-      const drawIcon = () => prev.replaceChildren(icn && M[icn] ? mediaEl(icn, { thumb: true }) : h('div', { class: 'fglyph' }, icon('folder', 36)));
+      const drawIcon = () => prev.replaceChildren(icn && M[icn] ? fitEl(icn, { thumb: true }) : h('div', { class: 'fglyph' }, icon('folder', 36)));
       const setIcon = mid => { icn = mid; if (mid) { mine.add(mid); HOLD.add(mid); } drawIcon(); };
       drawIcon();
       const go = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } finish({ name: v, icon: icn }); api.close(); };
@@ -1210,12 +1293,132 @@ async function editFolder(n) {
   const r = await folderDialog({ title: 'Edit folder', name: n.name, icon: n.icon }); if (!r) return;
   n.name = r.name; n.icon = r.icon; gc(); upd();
 }
+/* ============ PDF documents ============ */
+function collectSections(ids) {
+  const out = [], seen = new Set();
+  const addFolder = (n, path) => {
+    const k = kidsOf(n.id), mids = k.files.map(f => f.mid);
+    if (mids.length) out.push({ title: path, mids });
+    k.folders.forEach(c => addFolder(c, path + ' / ' + c.name));
+  };
+  const loose = [];
+  const root = [...ids].map(id => S.nodes[id] || S.files[id]).filter(Boolean);
+  root.filter(n => S.nodes[n.id]).sort(sorter()).forEach(n => { if (!seen.has(n.id)) { seen.add(n.id); addFolder(n, n.name); } });
+  root.filter(n => S.files[n.id]).sort(sorter()).forEach(f => loose.push(f.mid));
+  if (loose.length) out.push({ title: 'Files', mids: loose });
+  return out;
+}
+async function makePdf() {
+  const sections = collectSections(UI.fsel), pages = sections.reduce((a, c) => a + c.mids.length, 0);
+  if (!pages) return toast('Select folders or files that have images or videos in them');
+  const first = [...UI.fsel].map(id => S.nodes[id]).find(Boolean);
+  const name = await ask({ title: 'Make a PDF', value: first && UI.fsel.size === 1 ? first.name : 'Document', hint: `${pages} page${pages === 1 ? '' : 's'} from ${sections.length} section${sections.length === 1 ? '' : 's'}. You scroll down through them in the app.`, ok: 'Create' });
+  if (!name) return;
+  const id = uid(); S.pdfs[id] = { id, name, parent: S.folder ?? null, order: S.seq++, sections, at: Date.now() };
+  UI.fsel.clear(); UI.fselMode = false; upd(true); toast(`PDF “${name}” created`);
+  setTimeout(() => openPdf(S.pdfs[id]), 450);
+}
+function openPdf(d) {
+  layer('full', (el, api) => {
+    const title = h('h2', null, d.name), scroll = h('div', { class: 'fbody pdfbody' });
+    const total = d.sections.reduce((a, c) => a + c.mids.length, 0);
+    let k = 0;
+    scroll.append(h('div', { class: 'pdfcover' }, icon('pdf', 36), h('div', { class: 'title-3' }, d.name), h('div', { class: 'rsub' }, `${total} page${total === 1 ? '' : 's'} • scroll down`)));
+    d.sections.forEach(c => {
+      scroll.append(h('div', { class: 'pdfsec' }, c.title));
+      c.mids.forEach(mid => {
+        const m = M[mid]; k++;
+        const media = !m ? h('div', { class: 'missing' }, 'Missing file')
+          : m.kind === 'video' ? h('video', { src: m.url, controls: true, playsinline: true, preload: 'metadata', class: 'pdfmedia' })
+          : h('img', { src: m.url, class: 'pdfmedia', loading: 'lazy', decoding: 'async', alt: '', onload: e => e.target.classList.add('ld') });
+        if (m && m.kind === 'video') media.addEventListener('loadeddata', () => media.classList.add('ld'));
+        scroll.append(h('div', { class: 'pdfpage' }, media, h('div', { class: 'pdfno' }, `${k} / ${total}`)));
+      });
+    });
+    const dl = h('button', { class: 'ibtn', 'aria-label': 'Download PDF', onclick: async () => {
+      dl.classList.add('off'); const t = toast2('Building PDF…');
+      try { const blob = await buildPdf(d, n => t.set(`Building PDF… ${n}/${total}`)); t.done(); await savePdf(blob, d.name); }
+      catch (e) { t.done(); toast('Could not build the PDF: ' + (e.message || e)); }
+      dl.classList.remove('off');
+    } }, icon('upload', 20));
+    el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), title, dl,
+      h('button', { class: 'ibtn', 'aria-label': 'Rename', onclick: async () => { const v = await ask({ title: 'Rename PDF', value: d.name }); if (v) { d.name = v; title.textContent = v; upd(); } } }, icon('edit', 20)),
+      h('button', { class: 'ibtn', style: 'color:var(--danger)', 'aria-label': 'Delete', onclick: async () => { if (await confirmBox({ title: `Delete “${d.name}”?`, text: 'The images and videos inside stay in their folders.' })) { delete S.pdfs[d.id]; gc(); api.close(); upd(); } } }, icon('trash', 20))), scroll);
+  });
+}
+function toast2(msg) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = h('div', { class: 'toast' }, msg); document.body.append(t);
+  return { set: m => { t.textContent = m; }, done: () => { t.classList.add('out'); setTimeout(() => t.remove(), 260); } };
+}
+async function savePdf(blob, name) {
+  const fn = (name.replace(/[^\w\- ]+/g, '').trim() || 'Document') + '.pdf';
+  try { const f = new File([blob], fn, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = h('a', { href: URL.createObjectURL(blob), download: fn }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+/* a small real PDF writer: one page per image (video = a frame), a title page per section */
+async function frameJpeg(mid) {
+  const m = M[mid]; if (!m) return null;
+  let src, w, h0;
+  if (m.kind === 'video') {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = m.url;
+    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('video')); setTimeout(() => no(new Error('video timeout')), 8000); });
+    v.currentTime = Math.min(0.5, (v.duration || 1) / 2); await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 2500); });
+    src = v; w = v.videoWidth; h0 = v.videoHeight;
+  } else {
+    const im = new Image(); im.src = m.url; await im.decode(); src = im; w = im.naturalWidth; h0 = im.naturalHeight;
+  }
+  if (!w || !h0) return null;
+  const sc = Math.min(1, 1800 / Math.max(w, h0)), cw = Math.round(w * sc), ch = Math.round(h0 * sc);
+  const c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); x.drawImage(src, 0, 0, cw, ch);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .86)); c.width = c.height = 0;
+  return blob ? { data: new Uint8Array(await blob.arrayBuffer()), w: cw, h: ch } : null;
+}
+async function buildPdf(d, prog) {
+  const pages = []; let n = 0;
+  for (const c of d.sections) {
+    pages.push({ title: c.title });
+    for (const mid of c.mids) { try { const j = await frameJpeg(mid); if (j) pages.push(j); } catch (e) { } prog(++n); await new Promise(r => setTimeout(r, 0)); }
+  }
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const put = b => { if (typeof b === 'string') b = enc.encode(b); parts.push(b); len += b.length; };
+  const obj = (id, body) => { offs[id] = len; put(`${id} 0 obj\n`); body.forEach(put); put('\nendobj\n'); };
+  const esc = t => t.replace(/[^\x20-\x7e]/g, c => c === '—' || c === '–' ? '-' : '?').replace(/([\\()])/g, '\\$1');
+  put('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
+  const kids = pages.map((_, i) => `${4 + i * 3} 0 R`).join(' ');
+  obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+  obj(2, [`<< /Type /Pages /Kids [${kids}] /Count ${pages.length} >>`]);
+  obj(3, ['<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>']);
+  pages.forEach((pg, i) => {
+    const pid = 4 + i * 3, cid = pid + 1, iid = pid + 2;
+    if (pg.title != null) {
+      const stream = `BT /F1 26 Tf 50 760 Td (${esc(pg.title).slice(0, 60)}) Tj ET`;
+      obj(pid, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${cid} 0 R >>`]);
+      obj(cid, [`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`]); obj(iid, ['null']);
+    } else {
+      const W = 595, H = Math.min(14000, Math.round(W * pg.h / pg.w)), stream = `q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+      obj(pid, [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`]);
+      obj(cid, [`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`]);
+      obj(iid, [`<< /Type /XObject /Subtype /Image /Width ${pg.w} /Height ${pg.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.data.length} >>\nstream\n`, pg.data, '\nendstream']);
+    }
+  });
+  const count = 4 + pages.length * 3, xref = len;
+  put(`xref\n0 ${count}\n0000000000 65535 f \n`);
+  for (let i = 1; i < count; i++) put(String(offs[i]).padStart(10, '0') + ' 00000 n \n');
+  put(`trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
 async function importFromTournament() {
   const rec = await pickTournament('Multi add from tournament'); if (!rec) return;
   const list = await pickResults(rec, true); if (!list || !list.length) return;
   const parent = S.folder ?? null;
-  list.forEach(x => { const id = uid(); S.nodes[id] = { id, name: x.label, icon: x.mid, parent, order: S.seq++ }; });
-  upd(true); toast(`Added ${list.length} folder${list.length === 1 ? '' : 's'}`);
+  let nf = 0;
+  list.forEach(x => {
+    const id = uid(); S.nodes[id] = { id, name: x.label, icon: x.mid, parent, order: S.seq++ };
+    (x.all || []).forEach((mid, k) => { const fid = uid(); S.files[fid] = { id: fid, mid, name: String(k + 1), parent: id, order: S.seq++ }; nf++; });
+  });
+  upd(true); toast(`Added ${list.length} folder${list.length === 1 ? '' : 's'}${nf ? ` with ${nf} file${nf === 1 ? '' : 's'}` : ''}`);
 }
 function multiNameSheet() {
   const { files } = kidsOf(S.folder ?? null);
@@ -1301,7 +1504,7 @@ document.addEventListener('keydown', e => {
   } catch (e) { persist = false; }
   render(true);
   const refs = new Set(); const addP = p => p.media.forEach(m => refs.add(m));
-  S.tours.forEach(t => t.players.forEach(addP)); S.saved.forEach(r => r.players.forEach(addP)); Object.values(S.files).forEach(f => refs.add(f.mid)); Object.values(S.nodes).forEach(n => n.icon && refs.add(n.icon));
+  S.tours.forEach(t => t.players.forEach(addP)); S.saved.forEach(r => r.players.forEach(addP)); Object.values(S.files).forEach(f => refs.add(f.mid)); Object.values(S.pdfs).forEach(d => d.sections.forEach(c => c.mids.forEach(m => refs.add(m)))); Object.values(S.nodes).forEach(n => n.icon && refs.add(n.icon));
   const lost = [...refs].filter(id => !M[id]).length;
   if (lost && persist) setTimeout(() => toast(`${lost} file${lost === 1 ? '' : 's'} from last time ${lost === 1 ? "wasn't" : "weren't"} stored on this device. Add them again.`, 7000), 800);
   if (!persist) $('#main').firstChild.querySelector('.top')?.append(h('div', { class: 'nostore' }, "This browser isn't allowing local storage here, so your work only lasts until you close the page."));
