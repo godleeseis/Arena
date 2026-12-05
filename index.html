@@ -396,9 +396,58 @@ label.fl{display:block;margin-bottom:8px;font-size:12px;line-height:16px;font-we
 .pdfcover{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:28px 16px;border-radius:var(--r3);background:var(--g1);border:1px solid var(--bd)}
 .pdfsec{margin-top:10px;font-weight:700;font-size:18px;letter-spacing:-.02em;padding:0 4px}
 .pdfpage{position:relative;border-radius:14px;overflow:hidden;background:#0c0c0d;border:1px solid var(--bd)}
-.pdfmedia{display:block;width:100%;height:auto;opacity:0;transition:opacity .6s var(--ease)}
-.pdfmedia.ld{opacity:1}
+.pdfmedia{display:block;width:100%;height:auto;min-height:160px;animation:pdfin .6s var(--ease) both}
+@keyframes pdfin{from{opacity:0}to{opacity:1}}
 .pdfno{position:absolute;right:8px;bottom:8px;padding:2px 10px;border-radius:999px;font:600 11px var(--mono);background:rgba(0,0,0,.6);backdrop-filter:blur(8px);color:#fff}
+
+/* drag to move */
+.tile.dragable{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tile.lifted{opacity:.28;transform:scale(.94)}
+.dragghost{position:fixed!important;left:0;top:0;z-index:80;pointer-events:none;opacity:.95;margin:0!important;filter:drop-shadow(0 24px 40px rgba(0,0,0,.6));animation:none!important;transition:none!important}
+.gcount{position:absolute;top:-6px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--acc);color:#0b0b0b;font:700 13px/26px var(--mono);text-align:center;z-index:5}
+.drophint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:79;max-width:calc(100vw - 32px);padding:8px 16px;border-radius:999px;background:rgba(16,16,18,.9);border:1px solid var(--bd2);backdrop-filter:blur(20px);font-size:13px;font-weight:500;text-align:center;animation:dockin .4s var(--spring) both}
+body.dragging #main{overscroll-behavior:contain}
+.tile.folder.droptarget .tbox{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc),0 0 40px rgba(159,199,184,.5);transform:scale(1.06)}
+.ibtn.droptarget{background:var(--acc);color:#0b0b0b;transform:scale(1.2)}
+
+/* v0.7 what's new */
+.wn{position:relative;border-radius:var(--r3);padding:20px;margin-bottom:24px;overflow:hidden;border-color:rgba(159,199,184,.35)}
+.wn::before{content:"";position:absolute;inset:-40%;background:radial-gradient(closest-side,rgba(159,199,184,.22),transparent 70%);left:40%;top:-60%;animation:wnglow 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes wnglow{to{transform:translate(-30%,25%)}}
+.wn>*{position:relative}
+.wn-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wn-badge{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--mono);letter-spacing:.08em;color:var(--acc)}
+.wn-badge i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(159,199,184,.7);animation:ping 1.8s var(--ease) infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(159,199,184,0)}100%{box-shadow:0 0 0 0 rgba(159,199,184,0)}}
+.wn-v{font:500 12px var(--mono);color:var(--mut)}
+.wn-title{font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.02em;margin:8px 0 12px}
+.wn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.wn-list li{display:flex;gap:10px;font-size:14px;line-height:20px;color:var(--tx)}
+.wn-list li .ic{flex:none;margin-top:3px;color:var(--acc)}
+.wn .wn-list li{animation:liin .7s var(--ease) both;animation-delay:var(--d)}
+@keyframes liin{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.wn .btns{margin-top:16px}
+.wn-mini{margin-bottom:24px}
+.tl{display:flex;flex-direction:column;gap:20px;position:relative}
+.tli{display:flex;gap:14px;position:relative}
+.tli:not(:last-child)::after{content:"";position:absolute;left:5px;top:18px;bottom:-22px;width:2px;background:var(--bd2)}
+.tldot{width:12px;height:12px;border-radius:50%;background:var(--bd2);flex:none;margin-top:6px}
+.tli.now .tldot{background:var(--acc);box-shadow:0 0 16px rgba(159,199,184,.7)}
+.tlv{font-weight:700;font-size:16px;line-height:24px;margin-bottom:8px}
+.tli:not(.now) .wn-list li{color:var(--mut)}
+/* ••• menus */
+.tdots{display:flex;align-items:center;justify-content:center;margin:4px auto 0;width:44px;height:28px;border-radius:999px;color:var(--mut);background:transparent;transition:background .3s var(--ease),color .3s var(--ease),transform .4s var(--spring)}
+.tdots:active{transform:scale(.9);background:var(--g2);color:var(--tx)}
+@media(hover:hover) and (pointer:fine){.tdots:hover{background:var(--g2);color:var(--tx)}}
+.mhead{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.mthumb{width:56px;height:56px;border-radius:14px;overflow:hidden;flex:none;background:var(--g2);display:flex;align-items:center;justify-content:center;position:relative}
+.mthumb .fit{position:absolute;inset:0}
+.mmini{width:36px;height:36px;border-radius:50%;overflow:hidden;flex:none;background:var(--g2)}
+.mmini img,.mmini video{width:100%;height:100%;object-fit:cover}
+.mitem.off{opacity:.4}
+.mitem.mpri{border-color:rgba(159,199,184,.45)}
+.mitem.mpri .ic{color:var(--acc)}
+.frow.here{opacity:.5}
 </style>
 </head>
 <body>
@@ -429,6 +478,9 @@ function h(tag, props, ...kids) {
   return el;
 }
 const IC = {
+  dots: '<path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/>',
+  sparkle: '<path d="M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z"/>',
+  move: '<path d="M229.66,109.66l-48,48a8,8,0,0,1-11.32-11.32L204.69,112H128a88.1,88.1,0,0,0-88,88,8,8,0,0,1-16,0A104.11,104.11,0,0,1,128,96h76.69L170.34,61.66a8,8,0,0,1,11.32-11.32l48,48A8,8,0,0,1,229.66,109.66Z"/>',
   pdf: '<path d="M224,152a8,8,0,0,1-8,8H192v16h16a8,8,0,0,1,0,16H192v16a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8h32A8,8,0,0,1,224,152ZM92,172a28,28,0,0,1-28,28H56v8a8,8,0,0,1-16,0V152a8,8,0,0,1,8-8H64A28,28,0,0,1,92,172Zm-16,0a12,12,0,0,0-12-12H56v24h8A12,12,0,0,0,76,172Zm88,8a36,36,0,0,1-36,36H112a8,8,0,0,1-8-8V152a8,8,0,0,1,8-8h16A36,36,0,0,1,164,180Zm-16,0a20,20,0,0,0-20-20h-8v40h8A20,20,0,0,0,148,180ZM40,112V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88v24a8,8,0,0,1-16,0V96H152a8,8,0,0,1-8-8V40H56v72a8,8,0,0,1-16,0ZM160,80h28.69L160,51.31Z"/>',
   trash: '<path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/>',
   save: '<path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/>',
@@ -743,6 +795,48 @@ function ago(ts) {
   const mo = Math.floor(dd / 30); return `about ${mo} month${mo === 1 ? '' : 's'} ago`;
 }
 
+/* ============ what's new ============ */
+const VERSION = '0.7';
+const CHANGELOG = [
+  { v: '0.7', title: 'Move things around', items: [
+    'What’s new card on Home (this one) — it updates with every version',
+    '••• button under every folder, image, video and PDF: open, rename, move, use in a tournament, make a PDF, delete',
+    'Hold a folder or file, then drag it into a folder, or onto the back arrow to move it out',
+    'PDF pages now show their images',
+    'New PDFs go from worst to best; the circular-arrow button flips the order'] },
+  { v: '0.6', title: 'PDFs', items: [
+    'Select folders or files and tap Make PDF to read them as one scrolling document, or download a real PDF',
+    'Renaming a file moves it — files are sorted by name (2 before 10). Switch to order added in the ☰ menu',
+    'The Select bar no longer overlaps other buttons'] },
+  { v: '0.5', title: 'Live leaderboard', items: [
+    'Live leaderboard under every battle: rows slide to their new rank after each pick',
+    'Multi add from tournament: choose each folder’s icon image, put the images inside, Add all',
+    'Redo and Replay now live on the leaderboard page',
+    'Fixed the saved leaderboard showing “[object HTMLDivElement]”',
+    'Images in Files fit whole, any shape'] },
+  { v: '0.4', title: 'Home', items: [
+    'Home page with all your ongoing tournaments',
+    'Tournament tab shows the one you have open',
+    'Battle images fit every shape — tall, wide or square'] }
+];
+function whatsNewCard() {
+  const cur = CHANGELOG[0], fresh = S.seen !== VERSION;
+  if (!fresh) return h('button', { class: 'card ghead wn-mini rise', onclick: openChangelog }, icon('sparkle', 22), h('span', { class: 'gname' }, 'What’s new'), h('span', { class: 'gcount' }, 'v' + VERSION), h('span', { class: 'gchev', style: 'transform:rotate(-90deg)' }, icon('down', 22)));
+  return h('div', { class: 'card wn rise' },
+    h('div', { class: 'wn-top' }, h('span', { class: 'wn-badge' }, h('i'), 'NEW'), h('span', { class: 'wn-v' }, 'Version ' + cur.v)),
+    h('div', { class: 'wn-title' }, cur.title),
+    h('ul', { class: 'wn-list' }, cur.items.map((t, i) => h('li', { style: `--d:${i * 70}ms` }, icon('check', 14), h('span', null, t)))),
+    h('div', { class: 'btns' }, h('button', { class: 'btn ghost', onclick: openChangelog }, 'All updates'), h('button', { class: 'btn pri', onclick: () => { S.seen = VERSION; upd(); } }, 'Got it')));
+}
+function openChangelog() {
+  sheet((p, api) => {
+    p.append(h('h2', null, 'Updates'), h('div', { class: 'tl' }, CHANGELOG.map((c, i) => h('div', { class: 'tli' + (i === 0 ? ' now' : '') },
+      h('div', { class: 'tldot' }), h('div', { class: 'grow' }, h('div', { class: 'tlv' }, `v${c.v} · ${c.title}`, i === 0 ? h('span', { class: 'chip', style: 'margin-left:8px' }, 'current') : null),
+        h('ul', { class: 'wn-list' }, c.items.map(t => h('li', null, icon('check', 14), h('span', null, t)))))))));
+    if (S.seen !== VERSION) { S.seen = VERSION; saveSoon(); api.onclose = () => render(false); }
+  });
+}
+
 /* ============ views: shared ============ */
 function topbar(title, sub, toolbar, eyebrow, right) {
   return h('div', { class: 'topwrap' }, h('div', { class: 'top' },
@@ -787,6 +881,7 @@ function homeView() {
   const view = h('div', { class: 'view' }, topbar('Home', tours.length ? `${tours.length} ongoing` : 'Nothing running yet.', null, ['house', 'Welcome back'],
     h('button', { class: 'btn pri sm', onclick: newTournament }, icon('plus', 16), 'New')));
   const wrap = h('div', { class: 'wrap' }); view.append(wrap);
+  wrap.append(whatsNewCard());
   if (!tours.length) wrap.append(h('div', { class: 'empty' }, icon('sword', 40), h('b', null, 'No tournaments yet'), h('div', null, 'Start one, add your characters and their images or videos, then pick the winners.'),
     h('div', { class: 'btns', style: 'width:100%;max-width:340px' }, h('button', { class: 'btn pri', onclick: newTournament }, icon('plus', 18), 'New tournament'))));
   else {
@@ -1176,7 +1271,7 @@ function filesView() {
   if (cur && !node) { S.folder = null; return filesView(); }
   const { folders, files, pdfs } = kidsOf(cur ?? null);
   const nm = UI.nameMode, selMode = UI.fselMode;
-  const back = cur && h('button', { class: 'ibtn fill', onclick: () => { S.folder = node.parent ?? null; UI.fsel.clear(); UI.fselMode = false; UI.nameMode = null; upd(true); }, 'aria-label': 'Back' }, icon('back'));
+  const back = cur && h('button', { class: 'ibtn fill', 'data-up': '1', onclick: () => { S.folder = node.parent ?? null; UI.fsel.clear(); UI.fselMode = false; UI.nameMode = null; upd(true); }, 'aria-label': 'Back' }, icon('back'));
   const right = h('div', { class: 'row', style: 'gap:8px' },
     h('button', { class: 'ibtn fill', onclick: newFolder, 'aria-label': 'New folder' }, icon('plus')),
     h('button', { class: 'ibtn fill', onclick: filesMenu, 'aria-label': 'Menu' }, icon('menu')));
@@ -1191,25 +1286,25 @@ function filesView() {
   const grid = h('div', { class: 'grid' }); wrap.append(grid);
   folders.forEach((n, i) => {
     const on = UI.fsel.has(n.id);
-    grid.append(h('div', { class: 'tile folder rise', style: `--i:${Math.min(i, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(n.id) : UI.fsel.add(n.id); render(false); } else if (!nm) { S.folder = n.id; upd(true); } } },
+    grid.append(attachDrag(h('div', { class: 'tile folder rise', 'data-id': n.id, style: `--i:${Math.min(i, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(n.id) : UI.fsel.add(n.id); render(false); } else if (!nm) { S.folder = n.id; upd(true); } } },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       h('div', { class: 'tbox' }, n.icon && M[n.icon] ? fitEl(n.icon, { thumb: true }) : h('div', { class: 'fglyph' }, icon('folder', 54)), n.icon ? vbadge(n.icon) : null),
-      h('div', { class: 'tname' }, n.name), h('div', { class: 'tsub' }, countIn(n.id) + ' items')));
+      h('div', { class: 'tname' }, n.name), h('div', { class: 'tsub' }, countIn(n.id) + ' items'), !selMode && !nm && h('button', { class: 'tdots', 'aria-label': 'More options', onclick: e => { e.stopPropagation(); itemMenu('folder', n); } }, icon('dots', 20))), n.id));
   });
   pdfs.forEach((d, i) => {
     const on = UI.fsel.has(d.id), first = d.sections.flatMap(c => c.mids)[0], n = d.sections.reduce((a, c) => a + c.mids.length, 0);
-    grid.append(h('div', { class: 'tile pdf rise', style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(d.id) : UI.fsel.add(d.id); render(false); } else if (!nm) openPdf(d); } },
+    grid.append(attachDrag(h('div', { class: 'tile pdf rise', style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(d.id) : UI.fsel.add(d.id); render(false); } else if (!nm) openPdf(d); } },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       h('div', { class: 'tbox' }, first && M[first] ? fitEl(first, { thumb: true }) : null, h('div', { class: 'pdfb' }, icon('pdf', 14), 'PDF')),
-      h('div', { class: 'tname' }, d.name), h('div', { class: 'tsub' }, n + ' pages')));
+      h('div', { class: 'tname' }, d.name), h('div', { class: 'tsub' }, n + ' pages'), !selMode && !nm && h('button', { class: 'tdots', 'aria-label': 'More options', onclick: e => { e.stopPropagation(); itemMenu('pdf', d); } }, icon('dots', 20))), d.id));
   });
   files.forEach((f, i) => {
     const on = UI.fsel.has(f.id), named = nm && nm.stack.findIndex(s => s.id === f.id);
-    grid.append(h('div', { class: 'tile rise', style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => fileTap(f, files) },
+    grid.append(attachDrag(h('div', { class: 'tile rise', style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => fileTap(f, files) },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       nm && named >= 0 && h('div', { class: 'badge' }, nm.start + named),
       h('div', { class: 'tbox' }, fitEl(f.mid, { thumb: true }), vbadge(f.mid)),
-      h('div', { class: 'tname' }, f.name)));
+      h('div', { class: 'tname' }, f.name), !selMode && !nm && h('button', { class: 'tdots', 'aria-label': 'More options', onclick: e => { e.stopPropagation(); itemMenu('file', f); } }, icon('dots', 20))), f.id));
   });
   if (selMode) {
     const n = UI.fsel.size, one = n === 1 && [...UI.fsel][0];
@@ -1220,6 +1315,156 @@ function filesView() {
       h('button', { class: 'btn dng' + (n ? '' : ' off'), onclick: deleteSelected }, icon('trash', 18), n ? String(n) : ''))));
   }
   return view;
+}
+/* hold a tile, then drag it onto a folder (move in) or onto the back arrow (move out) */
+function moveItems(ids, target) {
+  const isUnder = (a, b) => { for (let x = b; x; x = S.nodes[x] && S.nodes[x].parent) if (x === a) return true; return false; };
+  let n = 0;
+  for (const id of ids) {
+    const it = S.nodes[id] || S.files[id] || S.pdfs[id]; if (!it) continue;
+    if (S.nodes[id] && isUnder(id, target)) { toast('A folder can’t go inside itself'); continue; }
+    if ((it.parent ?? null) === target) continue;
+    it.parent = target; it.order = S.seq++; n++;
+  }
+  UI.fsel.clear(); UI.fselMode = false;
+  if (n) { upd(); toast(`Moved ${n} item${n === 1 ? '' : 's'} ${target ? 'into “' + S.nodes[target].name + '”' : 'out to ' + (S.folder ? 'the folder above' : 'Files')}`); }
+  else render(false);
+}
+function attachDrag(tile, id) {
+  tile.classList.add('dragable');
+  let timer = null, drag = null, sx = 0, sy = 0, mouse = false;
+  const targetAt = (x, y) => {
+    const e = document.elementFromPoint(x, y); if (!e) return null;
+    const up = e.closest('[data-up]'); if (up) return { el: up, to: (S.nodes[S.folder] || {}).parent ?? null };
+    const f = e.closest('.tile.folder'); if (f && !drag.ids.includes(f.dataset.id)) return { el: f, to: f.dataset.id };
+    return null;
+  };
+  const lift = () => {
+    const ids = (UI.fselMode && UI.fsel.has(id)) ? [...UI.fsel] : [id], r = tile.getBoundingClientRect();
+    const ghost = tile.cloneNode(true); ghost.classList.add('dragghost'); ghost.classList.remove('rise', 'dragable'); ghost.style.width = r.width + 'px';
+    if (ids.length > 1) ghost.append(h('div', { class: 'gcount' }, String(ids.length)));
+    document.body.append(ghost); tile.classList.add('lifted'); document.body.classList.add('dragging');
+    const hint = h('div', { class: 'drophint' }, S.folder ? 'Drop on a folder, or on the back arrow to move out' : 'Drop on a folder to move it in'); document.body.append(hint);
+    try { navigator.vibrate && navigator.vibrate(14); } catch (e) { }
+    drag = { ids, ghost, hint, w: r.width, h: r.height, over: null };
+    move(sx, sy);
+  };
+  const move = (x, y) => {
+    drag.ghost.style.transform = `translate(${x - drag.w / 2}px,${y - drag.h / 2}px) scale(1.08) rotate(2deg)`;
+    const t = targetAt(x, y);
+    if (drag.over && (!t || t.el !== drag.over.el)) drag.over.el.classList.remove('droptarget');
+    if (t) t.el.classList.add('droptarget'); drag.over = t;
+    const m = $('#main'), H = innerHeight; if (y < 130) m.scrollTop -= 10; else if (y > H - 150) m.scrollTop += 10;
+  };
+  const finish = (ok) => {
+    clearTimeout(timer); if (!drag) return;
+    const d = drag; drag = null; d.ghost.remove(); d.hint.remove(); tile.classList.remove('lifted'); document.body.classList.remove('dragging');
+    if (d.over) d.over.el.classList.remove('droptarget');
+    if (ok && d.over) moveItems(d.ids, d.over.to);
+  };
+  const arm = (x, y, ms) => { sx = x; sy = y; clearTimeout(timer); if (UI.nameMode) return; timer = setTimeout(lift, ms); };
+  tile.addEventListener('touchstart', e => { mouse = false; if (e.target.closest('.tdots')) return; const t = e.touches[0]; arm(t.clientX, t.clientY, 420); }, { passive: true });
+  tile.addEventListener('touchmove', e => {
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+    if (drag) { e.preventDefault(); move(sx, sy); }
+    else if (timer && Math.hypot(sx - tile._x, sy - tile._y) > 10) { clearTimeout(timer); timer = null; }
+  }, { passive: false });
+  tile.addEventListener('touchstart', e => { tile._x = e.touches[0].clientX; tile._y = e.touches[0].clientY; }, { passive: true });
+  tile.addEventListener('touchend', e => { clearTimeout(timer); if (drag) { e.preventDefault(); finish(true); } }, { passive: false });
+  tile.addEventListener('touchcancel', () => finish(false));
+  tile.addEventListener('contextmenu', e => { if (drag || timer) e.preventDefault(); });
+  tile.addEventListener('mousedown', e => {
+    if (e.button !== 0 || e.target.closest('.tdots')) return; mouse = true; arm(e.clientX, e.clientY, 380); tile._x = e.clientX; tile._y = e.clientY;
+    const mv = ev => { sx = ev.clientX; sy = ev.clientY; if (drag) move(sx, sy); else if (Math.hypot(sx - tile._x, sy - tile._y) > 8) { clearTimeout(timer); cleanup(); } };
+    const up = () => { const was = !!drag; cleanup(); if (was) { finish(true); window.addEventListener('click', ev => ev.stopPropagation(), { capture: true, once: true }); } };
+    const cleanup = () => { clearTimeout(timer); document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); };
+    document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
+  });
+  return tile;
+}
+/* ••• menu for folders, files and PDFs */
+function itemMenu(kind, it) {
+  const del = async () => {
+    if (!(await confirmBox({ title: `Delete “${it.name}”?`, text: kind === 'folder' ? 'Everything inside it is deleted too.' : kind === 'pdf' ? 'The images and videos inside stay in their folders.' : undefined }))) return;
+    if (kind === 'folder') removeNode(it.id); else if (kind === 'pdf') delete S.pdfs[it.id]; else delete S.files[it.id];
+    gc(); upd();
+  };
+  const rename = async () => { const v = await ask({ title: 'Rename', value: it.name }); if (v) { it.name = v; upd(); } };
+  const move = async () => { const t = await pickFolder(`Move “${it.name}” to…`, [it.id]); if (t !== undefined) moveItems([it.id], t); };
+  const pdf = () => { UI.fsel = new Set([it.id]); makePdf(); };
+  const thumb = kind === 'file' ? it.mid : kind === 'folder' ? it.icon : null;
+  const items = kind === 'folder' ? [
+    { icon: 'folderopen', label: 'Open', fn: () => { S.folder = it.id; upd(true); } },
+    { icon: 'edit', label: 'Rename / change icon', fn: () => editFolder(it) },
+    { icon: 'move', label: 'Move to…', fn: move },
+    { icon: 'sword', label: 'Use in a tournament (as one character)', fn: () => { const mids = kidsOf(it.id).files.map(f => f.mid); if (!mids.length) return toast('This folder has no images or videos directly inside it'); useInTournament(mids, it.name); } },
+    { icon: 'pdf', label: 'Make PDF', fn: pdf },
+    { icon: 'trash', label: 'Delete folder', danger: true, fn: del }
+  ] : kind === 'pdf' ? [
+    { icon: 'pdf', label: 'Open', fn: () => openPdf(it) },
+    { icon: 'edit', label: 'Rename', fn: rename },
+    { icon: 'move', label: 'Move to…', fn: move },
+    { icon: 'trash', label: 'Delete PDF', danger: true, fn: del }
+  ] : [
+    { icon: M[it.mid] && M[it.mid].kind === 'video' ? 'play' : 'image', label: 'Open', fn: () => fileTap(it, kidsOf(it.parent ?? null).files) },
+    { icon: 'edit', label: 'Rename', fn: rename },
+    { icon: 'move', label: 'Move to…', fn: move },
+    { icon: 'sword', label: `Use this ${M[it.mid] && M[it.mid].kind === 'video' ? 'video' : 'image'} in a tournament`, fn: () => useInTournament([it.mid], it.name) },
+    it.parent && S.nodes[it.parent] && { icon: 'folder', label: 'Use as folder icon', fn: () => { S.nodes[it.parent].icon = it.mid; upd(); toast('Folder icon updated'); } },
+    { icon: 'pdf', label: 'Make PDF', fn: pdf },
+    { icon: 'trash', label: 'Delete', danger: true, fn: del }
+  ];
+  sheet((p, api) => {
+    p.append(h('div', { class: 'mhead' }, h('div', { class: 'mthumb' }, thumb && M[thumb] ? fitEl(thumb, { thumb: true }) : icon(kind === 'pdf' ? 'pdf' : 'folder', 26)),
+      h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 'sname' }, it.name), h('div', { class: 'rsub' }, kind === 'folder' ? `Folder • ${countIn(it.id)} items` : kind === 'pdf' ? 'PDF' : (M[it.mid] && M[it.mid].kind === 'video' ? 'Video' : 'Image')))));
+    items.filter(Boolean).forEach(x => p.append(h('button', { class: 'mitem' + (x.danger ? ' dng' : ''), onclick: () => { api.close(); setTimeout(x.fn, 120); } }, icon(x.icon), x.label)));
+  });
+}
+/* returns a folder id, null for top level, or undefined if cancelled */
+function pickFolder(title, moving = []) {
+  return new Promise(res => {
+    let fin = false; const finish = v => { if (!fin) { fin = true; res(v); } };
+    const blocked = id => { for (let x = id; x; x = S.nodes[x] && S.nodes[x].parent) if (moving.includes(x)) return true; return false; };
+    const here = (S.nodes[moving[0]] || S.files[moving[0]] || S.pdfs[moving[0]] || {}).parent ?? null;
+    sheet((p, api) => {
+      api.onclose = () => finish(undefined);
+      const row = (id, name, depth) => h('button', { class: 'mitem frow' + (id === here ? ' here' : ''), style: `padding-left:${16 + depth * 20}px`, onclick: () => { if (id === here) return; finish(id); api.close(); } },
+        icon(id ? 'folder' : 'house'), h('span', { class: 'grow', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, name), id === here ? h('span', { class: 'chip' }, 'here') : null);
+      p.append(h('h2', null, title), row(null, 'Files (top level)', 0));
+      const walk = (parent, depth) => Object.values(S.nodes).filter(n => (n.parent ?? null) === parent).sort(byName).forEach(n => { if (blocked(n.id)) return; p.append(row(n.id, n.name, depth)); walk(n.id, depth + 1); });
+      walk(null, 1);
+    });
+  });
+}
+function chooseSheet(title, hint, rows) {
+  return new Promise(res => {
+    let fin = false; const finish = v => { if (!fin) { fin = true; res(v); } };
+    sheet((p, api) => {
+      api.onclose = () => finish(null);
+      p.append(h('h2', null, title), hint && h('div', { class: 'hint' }, hint));
+      rows.forEach(r => p.append(h('button', { class: 'mitem' + (r.off ? ' off' : '') + (r.pri ? ' mpri' : ''), onclick: () => { if (r.off) return; finish(r.value); api.close(); } },
+        r.thumb ? h('div', { class: 'mmini' }, r.thumb) : icon(r.icon || 'sword'), h('span', { class: 'grow', style: 'min-width:0' }, h('span', { style: 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, r.label), r.sub && h('span', { class: 'rsub', style: 'display:block' }, r.sub)))));
+    });
+  });
+}
+async function useInTournament(mids, name) {
+  const word = mids.length === 1 ? (M[mids[0]] && M[mids[0]].kind === 'video' ? 'video' : 'image') : `${mids.length} files`;
+  const tours = S.tours.slice().sort((a, b) => b.updatedAt - a.updatedAt);
+  const tid = await chooseSheet('Which tournament?', `Add this ${word} to a character. Only tournaments that haven’t started can take new files.`,
+    [{ value: '__new', label: 'New tournament', icon: 'plus', pri: true }, ...tours.map(t => ({ value: t.id, label: t.name, sub: t.stage === 'setup' ? `${t.players.length} characters` : 'Already started', off: t.stage !== 'setup', icon: 'sword' }))]);
+  if (!tid) return;
+  let t;
+  if (tid === '__new') { const nm = await ask({ title: 'New tournament', value: `Tournament ${(S.tn || 0) + 1}`, ok: 'Create' }); if (!nm) return; S.tn = (S.tn || 0) + 1; t = newTour(nm); S.tours.unshift(t); }
+  else t = S.tours.find(x => x.id === tid);
+  if (!t) return;
+  const pid = await chooseSheet(`Add to which character?`, t.name,
+    [{ value: '__new', label: `New character “${name}”`, icon: 'plus', pri: true }, ...t.players.map(pl => ({ value: pl.id, label: pl.name, sub: `${pl.media.length} ${pl.media.length === 1 ? 'video/image' : 'videos/images'}`, thumb: pl.media.length ? thumbOf(pl) : null, icon: 'users' }))]);
+  if (!pid) { if (tid === '__new') saveSoon(); return; }
+  let pl = t.players.find(x => x.id === pid);
+  if (!pl) { pl = { id: uid(), name, prev: '', prev2: '', media: [], icon: 0 }; t.players.push(pl); }
+  let added = 0; mids.forEach(m => { if (!pl.media.includes(m)) { pl.media.push(m); added++; } });
+  t.updatedAt = Date.now(); upd();
+  toast(added ? `Added ${added === 1 ? 'it' : added + ' files'} to ${pl.name} in “${t.name}”` : `${pl.name} already has ${mids.length === 1 ? 'it' : 'these'}`);
 }
 function fileTap(f, files) {
   const nm = UI.nameMode;
@@ -1314,6 +1559,7 @@ async function makePdf() {
   const first = [...UI.fsel].map(id => S.nodes[id]).find(Boolean);
   const name = await ask({ title: 'Make a PDF', value: first && UI.fsel.size === 1 ? first.name : 'Document', hint: `${pages} page${pages === 1 ? '' : 's'} from ${sections.length} section${sections.length === 1 ? '' : 's'}. You scroll down through them in the app.`, ok: 'Create' });
   if (!name) return;
+  sections.reverse(); /* worst to best: the last place comes first, 1st place is at the very end */
   const id = uid(); S.pdfs[id] = { id, name, parent: S.folder ?? null, order: S.seq++, sections, at: Date.now() };
   UI.fsel.clear(); UI.fselMode = false; upd(true); toast(`PDF “${name}” created`);
   setTimeout(() => openPdf(S.pdfs[id]), 450);
@@ -1330,8 +1576,7 @@ function openPdf(d) {
         const m = M[mid]; k++;
         const media = !m ? h('div', { class: 'missing' }, 'Missing file')
           : m.kind === 'video' ? h('video', { src: m.url, controls: true, playsinline: true, preload: 'metadata', class: 'pdfmedia' })
-          : h('img', { src: m.url, class: 'pdfmedia', loading: 'lazy', decoding: 'async', alt: '', onload: e => e.target.classList.add('ld') });
-        if (m && m.kind === 'video') media.addEventListener('loadeddata', () => media.classList.add('ld'));
+          : h('img', { src: m.url, class: 'pdfmedia', decoding: 'async', alt: '' });
         scroll.append(h('div', { class: 'pdfpage' }, media, h('div', { class: 'pdfno' }, `${k} / ${total}`)));
       });
     });
@@ -1341,7 +1586,8 @@ function openPdf(d) {
       catch (e) { t.done(); toast('Could not build the PDF: ' + (e.message || e)); }
       dl.classList.remove('off');
     } }, icon('upload', 20));
-    el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), title, dl,
+    const flip = h('button', { class: 'ibtn', 'aria-label': 'Reverse order', onclick: () => { d.sections.reverse(); upd(); api.close(); setTimeout(() => openPdf(d), 220); toast('Order reversed'); } }, icon('replay', 20));
+    el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), title, flip, dl,
       h('button', { class: 'ibtn', 'aria-label': 'Rename', onclick: async () => { const v = await ask({ title: 'Rename PDF', value: d.name }); if (v) { d.name = v; title.textContent = v; upd(); } } }, icon('edit', 20)),
       h('button', { class: 'ibtn', style: 'color:var(--danger)', 'aria-label': 'Delete', onclick: async () => { if (await confirmBox({ title: `Delete “${d.name}”?`, text: 'The images and videos inside stay in their folders.' })) { delete S.pdfs[d.id]; gc(); api.close(); upd(); } } }, icon('trash', 20))), scroll);
   });
