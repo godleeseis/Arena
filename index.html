@@ -755,7 +755,7 @@ function layer(kind, build) {
   document.body.append(el);
   return api;
 }
-function sheet(build) { return layer('sheet', (el, api) => { const p = h('div', { class: 'panel' }); el.append(p); build(p, api); }); }
+function sheet(build) { return layer('sheet', (el, api) => { const p = h('div', { class: 'panel' }), ap = p.append.bind(p); p.append = (...k) => ap(...k.flat().filter(x => x != null && x !== false)); el.append(p); build(p, api); }); }
 function toast(msg, ms = 2300) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = h('div', { class: 'toast' }, msg); document.body.append(t);
@@ -925,8 +925,10 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.8';
+const VERSION = '0.8.1';
 const CHANGELOG = [
+  { v: '0.8.1', title: 'Fix', items: [
+    'Picking a folder name from a tournament no longer shows “false”'] },
   { v: '0.8', title: 'Quick battles & slideshows', items: [
     'Quick (Swiss) mode for tournaments with more than 8 characters — far fewer battles',
     'Tie-break battles when characters finish on the same points',
