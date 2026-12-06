@@ -482,15 +482,11 @@ body.dragging #main{overscroll-behavior:contain}
 .bbar .ibtn{width:38px;height:38px;flex:none}
 .bbar .title-3,.bbar .rsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* sticky Files header */
-.fsticky{position:sticky;top:0;z-index:6;transition:background-color .4s var(--ease),box-shadow .4s var(--ease),backdrop-filter .4s var(--ease)}
-.fsticky .top{transition:padding .4s var(--ease),gap .4s var(--ease)}
-.fsticky .eyebrow,.fsticky .crumb{transition:opacity .3s var(--ease),max-height .4s var(--ease),margin .4s var(--ease);max-height:24px;overflow:hidden}
-.fsticky .toprow h1{transition:font-size .4s var(--ease),line-height .4s var(--ease)}
-.fsticky.stuck{background:rgba(12,12,14,.78);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 1px 0 var(--bd),0 12px 32px rgba(0,0,0,.4);padding-top:env(safe-area-inset-top)}
-.fsticky.stuck .top{padding-top:10px;padding-bottom:10px;gap:0}
-.fsticky.stuck .eyebrow,.fsticky.stuck .crumb{opacity:0;max-height:0}
-.fsticky.stuck .toprow h1{font-size:24px;line-height:30px}
+/* Files mini bar */
+.minibar{position:fixed;left:0;right:0;top:0;z-index:20;padding-top:env(safe-area-inset-top);background:rgba(12,12,14,.8);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 1px 0 var(--bd),0 12px 32px rgba(0,0,0,.4);transform:translateY(-100%);opacity:0;transition:transform .32s var(--ease),opacity .25s var(--ease);pointer-events:none}
+.minibar.show{transform:none;opacity:1;pointer-events:auto}
+.minirow{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 16px}
+.minititle{flex:1;min-width:0;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* v0.8.3 */
 .rise.still,.rise.still.in{transition:none!important;animation:none!important;opacity:1;transform:none}
@@ -515,6 +511,47 @@ body.dragging #main{overscroll-behavior:contain}
 .dock .btn.sq48{flex:0 0 48px;padding:0}
 .bfprev{display:flex;flex-wrap:wrap;gap:6px}
 .bfprev .chip{font-size:13px;line-height:24px;padding:0 10px}
+
+/* ---- smoothness pass ---- */
+/* blur behind every card/button made scrolling heavy on iPhone: keep it only on things that float (tab bar, sheets, bars) */
+.btn,.card,.stat,.rinfo,.lrow,.rrow,.brow,.chip,.banner,.vb,.th .bn,.pdfno{backdrop-filter:none;-webkit-backdrop-filter:none}
+.card,.stat,.rinfo,.lrow,.rrow,.brow{background:rgba(255,255,255,.055)}
+.btn{transition:background-color .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease),opacity .25s var(--ease),transform .18s var(--ease),box-shadow .25s var(--ease)}
+.btn:active{transform:scale(.97)}
+.tile{transition:transform .18s var(--ease)}
+.tile:active{transform:scale(.97)}
+.tbox{contain:paint}
+.tbox .fit::before,.pk .fit::before,.mthumb .fit::before{inset:-12px;filter:blur(14px) saturate(1.3) brightness(.55)}
+.orb{filter:none;background:none!important}
+.orb.a{background:radial-gradient(closest-side,rgba(159,199,184,.30),transparent)!important}
+.orb.b{background:radial-gradient(closest-side,rgba(216,196,140,.13),transparent)!important}
+.orb.c{background:radial-gradient(closest-side,rgba(255,255,255,.08),transparent)!important}
+.orb.a,.orb.b,.orb.c{width:520px;height:520px}
+/* page changes: a quick soft fade, no blur */
+.view.enter .wrap,.view.enter .top{animation:vin .42s var(--ease) both}
+.view.enter .top{animation-duration:.38s}
+@keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.rise{opacity:0;transform:translateY(14px)}
+.rise.in{transition:opacity .45s var(--ease),transform .5s var(--ease),border-color .3s var(--ease)}
+/* messages at the top, so they never cover buttons */
+.toast{bottom:auto;top:calc(env(safe-area-inset-top) + 12px);animation:toastin2 .45s var(--ease) both}
+@keyframes toastin2{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+.panel .hint{white-space:pre-line}
+.layer.sheet{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.6)}
+
+/* bigger photos when picking images for a tournament */
+.tfc .pickrow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;overflow:visible}
+.tfc .pk{flex:none;width:auto;height:auto;aspect-ratio:3/4;border-radius:16px;border-width:3px}
+.tfc .pk .fit{border-radius:13px}
+.tfc .pkb{left:6px;bottom:6px;min-width:24px;height:24px;line-height:24px;font-size:13px;text-align:center;padding:0 7px}
+@media(min-width:600px){.tfc .pickrow{grid-template-columns:repeat(3,1fr)}}
+
+/* buttons never wrap onto two lines on small phones */
+.btn{white-space:nowrap;min-width:0}
+.btn.block{white-space:normal}
+.actions .btn,.btns .btn{padding-left:10px;padding-right:10px}
+@media(max-width:400px){.actions .btn,.btns .btn,.toolbar .btn{font-size:15px;gap:6px}}
+.toast{max-width:min(90vw,420px)}
 </style>
 </head>
 <body>
@@ -727,7 +764,7 @@ function mediaEl(mid, o = {}) {
   const m = M[mid];
   if (!m) return h('div', { class: 'missing' }, 'Missing');
   if (m.kind === 'video') {
-    if (o.thumb && m.poster) return h('img', { src: m.poster, class: o.cls, decoding: 'async', draggable: 'false', alt: '' });
+    if (o.thumb && m.poster) return h('img', { src: m.poster, class: o.cls, draggable: 'false', alt: '' });
     if (o.thumb) needPoster(mid);
     const v = h('video', { src: o.thumb ? m.url + '#t=0.1' : m.url, playsinline: true, preload: 'metadata', class: o.cls, poster: m.poster || null, 'data-pmid': o.thumb ? mid : null });
     v.muted = !o.sound; v.defaultMuted = !o.sound;
@@ -736,7 +773,7 @@ function mediaEl(mid, o = {}) {
     if (o.autoplay) { v.autoplay = true; setTimeout(() => v.play().catch(() => { }), 50); }
     return v;
   }
-  return h('img', { src: m.url, class: o.cls, decoding: 'async', draggable: 'false', alt: '', referrerpolicy: m.remote ? 'no-referrer' : null });
+  return h('img', { src: m.url, class: o.cls, decoding: o.thumb ? null : 'async', draggable: 'false', alt: '', referrerpolicy: m.remote ? 'no-referrer' : null });
 }
 /* ---- video thumbnails: grab a frame from the middle of each video once, keep it ---- */
 const posterQ = [], posterBusy = new Set(); let posterRun = false;
@@ -898,12 +935,21 @@ function swissRound(t, g) {
     let k = pool.length - 1; while (k > 0 && t.byes[pool[k]]) k--;
     t.byes[pool[k]] = (t.byes[pool[k]] || 0) + 1; pool.splice(k, 1);
   }
-  const out = [];
-  while (pool.length) {
-    const a = pool.shift(); let j = pool.findIndex(b => !met.has(a + '|' + b)); if (j < 0) j = 0;
-    const b = pool.splice(j, 1)[0]; out.push(Math.random() < .5 ? { r, g, a, b } : { r, g, a: b, b: a });
-  }
-  return out;
+  /* pair neighbours on the table, backtracking so nobody meets the same opponent twice with the same image */
+  let tries = 0;
+  const solve = rest => {
+    if (!rest.length) return [];
+    if (++tries > 20000) return null;
+    const [a, ...others] = rest;
+    for (let j = 0; j < others.length; j++) {
+      const b = others[j]; if (met.has(a + '|' + b)) continue;
+      const sub = solve(others.filter((_, k) => k !== j)); if (sub) return [[a, b], ...sub];
+    }
+    return null;
+  };
+  let pairs = solve(pool);
+  if (!pairs) { pairs = []; const q = pool.slice(); while (q.length) { const a = q.shift(); let j = q.findIndex(b => !met.has(a + '|' + b)); if (j < 0) j = 0; pairs.push([a, q.splice(j, 1)[0]]); } }
+  return pairs.map(([a, b]) => Math.random() < .5 ? { r, g, a, b } : { r, g, a: b, b: a });
 }
 function buildMatches(t) {
   t.picks = []; t.byes = {}; t.celebrated = false;
@@ -935,10 +981,10 @@ function startTieBreak(t) {
 function finalize(d) {
   const st = standings(d.players, d.matches, d.picks), n = st.length;
   const results = st.map((r, i) => ({ pid: r.p.id, rank: i, label: rankLabel(i), tier: tierName(i), pts: r.pts, oldName: r.p.name, media: r.p.media.slice(), icon: r.p.icon || 0 }));
-  const players = st.map((r, i) => ({ id: uid(), name: rankLabel(i), prev: r.p.name, prev2: r.p.prev || '', media: r.p.media.slice(), icon: r.p.icon || 0 }));
+  const players = st.map((r, i) => ({ id: uid(), name: rankLabel(i), prev: r.p.name, prev2: r.p.prev || '', media: r.p.media.slice(), icon: r.p.icon || 0, src: r.p.src || null, srcName: rankLabel(i) }));
   return { results, players };
 }
-const cloneP = p => ({ id: uid(), name: p.name, prev: p.prev || '', prev2: p.prev2 || '', media: p.media.slice(), icon: p.icon || 0 });
+const cloneP = p => ({ id: uid(), name: p.name, prev: p.prev || '', prev2: p.prev2 || '', media: p.media.slice(), icon: p.icon || 0, src: p.src || null, srcName: p.src ? p.name : undefined });
 function openTour(id, anim = true) { S.cur = id; S.tab = 'tourney'; UI.fselMode = false; UI.nameMode = null; upd(anim); }
 function spawnTour(players, name) {
   const t = newTour(name); t.players = players; S.tours.unshift(t); openTour(t.id); return true;
@@ -949,7 +995,33 @@ async function newTournament() {
   if (!name) { S.tn--; return; }
   const t = newTour(name); S.tours.unshift(t); openTour(t.id);
 }
-function upd(anim) { const d = D(); if (d && S.tab === 'tourney') d.updatedAt = Date.now(); saveSoon(); render(anim); }
+function upd(anim) { const d = D(); if (d && S.tab === 'tourney') d.updatedAt = Date.now(); if (d) syncFolderNames(d); saveSoon(); render(anim); }
+/* characters made from folders: when the tournament finishes, the folder takes the new rank name and keeps the old one */
+function syncFolderNames(d) {
+  if (!d.players.some(p => p.src)) return;
+  if (d.stage === 'results') {
+    finalize(d).results.forEach(r => {
+      const p = d.players.find(x => x.id === r.pid), n = p && p.src && S.nodes[p.src]; if (!n) return;
+      if (n.byTour !== d.id) { p.srcPrev = [n.prev || '', n.prev2 || '']; n.byTour = d.id; n.prev2 = n.prev || ''; n.prev = p.srcName || n.name; }
+      n.name = r.label;
+    });
+  } else d.players.forEach(p => {
+    const n = p.src && S.nodes[p.src]; if (!n || n.byTour !== d.id) return;
+    n.name = p.srcName || n.name; [n.prev, n.prev2] = p.srcPrev || ['', '']; delete n.byTour;
+  });
+}
+/* for tournaments finished before folders were linked: rename folders whose names match the old character names */
+function folderMatches(results) {
+  const out = [];
+  results.forEach(x => { const f = Object.values(S.nodes).filter(n => n.name === x.oldName); if (f.length === 1 && x.oldName !== x.label) out.push([f[0], x]); });
+  return out;
+}
+async function renameMatching(results, after) {
+  const m = folderMatches(results); if (!m.length) return toast('No folders with those names');
+  if (!(await confirmBox({ title: `Rename ${m.length} folder${m.length === 1 ? '' : 's'}?`, text: m.slice(0, 6).map(([n, x]) => `${n.name} → ${x.label}`).join('\n') + (m.length > 6 ? '\n…' : ''), ok: 'Rename', danger: false }))) return;
+  m.forEach(([n, x]) => { n.prev2 = n.prev || ''; n.prev = n.name; n.name = x.label; });
+  upd(); toast(`Renamed ${m.length} folder${m.length === 1 ? '' : 's'}`); after && after();
+}
 function ago(ts) {
   const m = Math.floor((Date.now() - ts) / 60000);
   if (m < 1) return 'just now'; if (m < 60) return `${m} min ago`;
@@ -959,8 +1031,15 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.9.1';
+const VERSION = '0.9.2';
 const CHANGELOG = [
+  { v: '0.9.2', title: 'Smoother & folders rename', items: [
+    'When a tournament made from folders finishes, each folder takes its new rank name (and shows “Was ch1”)',
+    'Already finished one? Its leaderboard has a button to rename the matching folders',
+    'Bigger photos when picking images for a tournament',
+    'Fixed the Files page shaking up and down near the top',
+    'Quick mode never repeats an opponent with the same image',
+    'Smoother scrolling and page changes, folders show their first image as an icon, messages appear at the top, buttons no longer squash onto two lines'] },
   { v: '0.9.1', title: 'Bulk folders', items: [
     'Files → ☰ → Bulk make folders: pick how many and type the first name (ch1 or 1.) — the rest count up'] },
   { v: '0.9', title: 'Tournaments from Files', items: [
@@ -1297,13 +1376,14 @@ function liveBoard(d) {
 function resultsBody() {
   const d = D(), fin = finalize(d), body = h('div', null);
   const ties = tiePairs(d);
+  if (!d.players.some(p => p.src)) { const fm = folderMatches(fin.results); if (fm.length) body.append(h('button', { class: 'btn ghost block', style: 'margin-top:8px', onclick: () => renameMatching(fin.results) }, icon('folder', 18), `Rename ${fm.length} matching folder${fm.length === 1 ? '' : 's'} to these ranks`)); }
   if (ties.pairs.length) body.append(h('div', { class: 'card tiecard rise' },
     h('div', { class: 'row' }, h('span', { class: 'tieic' }, icon('scales', 22)), h('div', { class: 'grow' }, h('div', { class: 'title-3' }, 'Ties to settle'),
       h('div', { class: 'rsub' }, ties.groups.map(g => `${g.map(r => r.p.name).join(' & ')} (${pts1(g[0].pts)})`).join(' • ')))),
     h('button', { class: 'btn pri block', style: 'margin-top:12px', onclick: () => startTieBreak(d) }, icon('sword', 18), `Play tie-break (${ties.pairs.length} battle${ties.pairs.length === 1 ? '' : 's'})`)));
   body.append(h('div', { class: 'actions', style: 'margin-top:8px' },
     h('button', { class: 'btn pri', onclick: () => openReplay(d.players, d.matches, d.picks) }, icon('replay', 18), 'Watch replay'),
-    h('button', { class: 'btn ghost', onclick: async () => { if (await confirmBox({ title: 'Start over with new names?', text: 'This tournament is not saved yet. Press Save first to keep it.', ok: 'Start over', danger: false })) { d.players = fin.players; d.stage = 'setup'; d.matches = []; d.picks = []; d.celebrated = false; upd(true); } } }, icon('sword', 18), 'Redo with new names')));
+    h('button', { class: 'btn ghost', onclick: async () => { if (await confirmBox({ title: 'Start over with new names?', text: 'This tournament is not saved yet. Press Save first to keep it.', ok: 'Start over', danger: false })) { d.players = fin.players; d.stage = 'setup'; d.matches = []; d.picks = []; d.celebrated = false; upd(true); } } }, icon('sword', 18), 'Rematch')));
   fin.results.forEach((r, i) => {
     const p = player(r.pid), col = tierColor(tierIdx(r.rank)), info = `${pts1(r.pts)} • ${p.media.length} ${p.media.length === 1 ? 'video/image' : 'videos/images'}`;
     const edit = h('button', { class: 'ibtn fill', onclick: () => renamePlayer(p), 'aria-label': 'Edit name' }, icon('edit', 20));
@@ -1411,6 +1491,7 @@ function openSaved(r) {
       head.textContent = r.name;
       body.replaceChildren(
         h('div', { class: 'actions' }, h('button', { class: 'btn pri', onclick: async () => { api.close(); await redo(r); } }, icon('replay', 18), 'Redo'), h('button', { class: 'btn ghost', onclick: () => openReplay(r.snap, r.matches, r.picks) }, icon('play', 18), 'Replay')),
+        folderMatches(r.results).length ? h('button', { class: 'btn ghost block', style: 'margin-bottom:14px', onclick: () => renameMatching(r.results, draw) }, icon('folder', 18), `Rename ${folderMatches(r.results).length} matching folder${folderMatches(r.results).length === 1 ? '' : 's'} to these ranks`) : null,
         ...r.results.map((x, i) => h('div', { class: 'rrow' + (i === 0 ? ' first' : '') },
           h('div', { class: 'rth', onclick: () => x.media.length && openViewer({ get: () => x.media, caption: k => `${x.label} · ${k + 1}/${x.media.length}` }) }, x.media.length ? mediaEl(x.media[Math.min(x.icon, x.media.length - 1)], { thumb: true }) : null),
           h('div', { class: 'grow' }, h('div', { class: 'rlabel', style: `color:${tierColor(tierIdx(x.rank))}` }, x.label), h('div', { class: 'rsub' }, `Was: ${x.oldName}`), h('div', { class: 'rsub' }, `${pts1(x.pts)} • ${x.media.length} ${x.media.length === 1 ? 'video/image' : 'videos/images'}`)))));
@@ -1489,12 +1570,19 @@ function filesView() {
   if (cur && !node) { S.folder = null; return filesView(); }
   const { folders, files, pdfs } = kidsOf(cur ?? null);
   const nm = UI.nameMode, selMode = UI.fselMode;
-  const back = cur && h('button', { class: 'ibtn fill', 'data-up': '1', onclick: () => { S.folder = node.parent ?? null; if (!UI.fselMode) UI.fsel.clear(); UI.nameMode = null; upd(true); }, 'aria-label': 'Back' }, icon('back'));
+  const goUp = () => { S.folder = node.parent ?? null; if (!UI.fselMode) UI.fsel.clear(); UI.nameMode = null; upd(true); };
+  const back = cur && h('button', { class: 'ibtn fill', 'data-up': '1', onclick: goUp, 'aria-label': 'Back' }, icon('back'));
   const right = h('div', { class: 'row', style: 'gap:8px' },
     h('button', { class: 'ibtn fill', onclick: newFolder, 'aria-label': 'New folder' }, icon('plus')),
     h('button', { class: 'ibtn fill', onclick: filesMenu, 'aria-label': 'Menu' }, icon('menu')));
-  const head = h('div', { class: 'topwrap fsticky' + (UI.stuck ? ' stuck' : '') }, h('div', { class: 'top' }, h('div', { class: 'eyebrow' }, icon('folder', 16), 'Library'), h('div', { class: 'toprow' }, back, h('h1', null, node ? node.name : 'Files'), right), cur && h('div', { class: 'crumb' }, pathOf(cur))));
-  const view = h('div', { class: 'view' + (selMode ? ' selmode' : '') }, head);
+  const head = h('div', { class: 'topwrap' }, h('div', { class: 'top' }, h('div', { class: 'eyebrow' }, icon('folder', 16), 'Library'), h('div', { class: 'toprow' }, back, h('h1', null, node ? node.name : 'Files'), right), cur && h('div', { class: 'crumb' }, pathOf(cur))));
+  /* slim bar that fades in once you scroll — the big header itself never changes size, so the page can't jump */
+  const mini = h('div', { class: 'minibar' + (UI.stuck ? ' show' : '') }, h('div', { class: 'minirow' },
+    cur ? h('button', { class: 'ibtn fill', 'data-up': '1', onclick: goUp, 'aria-label': 'Back' }, icon('back')) : null,
+    h('div', { class: 'minititle' }, node ? node.name : 'Files'),
+    h('button', { class: 'ibtn fill', onclick: newFolder, 'aria-label': 'New folder' }, icon('plus')),
+    h('button', { class: 'ibtn fill', onclick: filesMenu, 'aria-label': 'Menu' }, icon('menu'))));
+  const view = h('div', { class: 'view' + (selMode ? ' selmode' : '') }, head, mini);
   const wrap = h('div', { class: 'wrap' }); view.append(wrap);
   if (selMode) { const all = [...folders, ...pdfs, ...files], every = all.length && all.every(x => UI.fsel.has(x.id));
     wrap.append(h('div', { class: 'banner selban' }, h('div', { class: 'grow' }, !UI.fsel.size ? 'Tap photos, videos or folders to select them' : selHasFolder() ? `${UI.fsel.size} selected — tap Tournament to battle these folders` : `${UI.fsel.size} selected — tap a folder to move ${UI.fsel.size === 1 ? 'it' : 'them'} in`),
@@ -1510,8 +1598,8 @@ function filesView() {
     grid.append(attachDrag(h('div', { class: 'tile folder rise', 'data-id': n.id, style: `--i:${Math.min(i, 14)}`, onclick: e => { if (selMode) { if (!on && UI.fsel.size && !selHasFolder() && !e.target.closest('.tsel')) moveItems([...UI.fsel], n.id); else { on ? UI.fsel.delete(n.id) : UI.fsel.add(n.id); render(false); } } else if (!nm) { S.folder = n.id; upd(true); } } },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       selMode && UI.fsel.size && !on && !selHasFolder() ? h('div', { class: 'movehere' }, icon('move', 14), 'Move here') : null,
-      h('div', { class: 'tbox' }, n.icon && M[n.icon] ? fitEl(n.icon, { thumb: true }) : h('div', { class: 'fglyph' }, icon('folder', 54)), n.icon ? vbadge(n.icon) : null),
-      h('div', { class: 'tname' }, n.name), h('div', { class: 'tsub' }, countIn(n.id) + ' items'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('folder', n); } }, icon('dots', 20))), n.id));
+      h('div', { class: 'tbox' }, (() => { const ic = n.icon && M[n.icon] ? n.icon : (kidsOf(n.id).files.find(f => M[f.mid]) || {}).mid; return ic ? [fitEl(ic, { thumb: true }), vbadge(ic)] : h('div', { class: 'fglyph' }, icon('folder', 54)); })()),
+      h('div', { class: 'tname' }, n.name), h('div', { class: 'tsub' }, (n.prev ? `Was ${n.prev} • ` : '') + countIn(n.id) + ' items'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('folder', n); } }, icon('dots', 20))), n.id));
   });
   pdfs.forEach((d, i) => {
     const on = UI.fsel.has(d.id), first = d.sections.flatMap(c => c.mids)[0], n = d.sections.reduce((a, c) => a + c.mids.length, 0);
@@ -1807,7 +1895,7 @@ const selHasFolder = () => [...UI.fsel].some(id => S.nodes[id]);
 function makeTourFromFiles(ids) {
   const chars = [];
   ids.map(id => S.nodes[id] || S.files[id]).filter(Boolean).sort(byName).forEach(x => {
-    if (S.nodes[x.id]) { const mids = kidsOf(x.id).files.map(f => f.mid).filter(m => M[m]); if (mids.length) chars.push({ name: x.name, mids }); }
+    if (S.nodes[x.id]) { const mids = kidsOf(x.id).files.map(f => f.mid).filter(m => M[m]); if (mids.length) chars.push({ name: x.name, mids, src: x.id }); }
     else if (S.files[x.id] && M[x.mid]) chars.push({ name: x.name, mids: [x.mid] });
   });
   if (chars.length < 2) return toast(chars.length ? 'Select at least 2 folders that have images or videos in them' : 'Those folders are empty — add images first');
@@ -1841,7 +1929,7 @@ function makeTourFromFiles(ids) {
     go.onclick = () => {
       if (chars.some(c => !c.pick.length)) return;
       const nm = name.value.trim() || `Tournament ${(S.tn || 0) + 1}`; S.tn = (S.tn || 0) + 1;
-      const players = chars.map(c => ({ id: uid(), name: c.name, prev: '', prev2: '', media: c.pick.slice(), icon: 0 }));
+      const players = chars.map(c => ({ id: uid(), name: c.name, prev: '', prev2: '', media: c.pick.slice(), icon: 0, src: c.src || null, srcName: c.name }));
       UI.fsel.clear(); UI.fselMode = false; api.close();
       spawnTour(players, nm); toast(`“${nm}” is ready — press Start tournament`);
     };
@@ -2115,8 +2203,8 @@ document.addEventListener('keydown', e => {
 /* Files header follows you down the page */
 document.addEventListener('scroll', e => {
   if (e.target.id !== 'main') return;
-  const on = e.target.scrollTop > 48; if (on === !!UI.stuck) return; UI.stuck = on;
-  document.querySelectorAll('.fsticky').forEach(x => x.classList.toggle('stuck', on));
+  const on = e.target.scrollTop > 96; if (on === !!UI.stuck) return; UI.stuck = on;
+  document.querySelectorAll('.minibar').forEach(x => x.classList.toggle('show', on));
 }, true);
 (async function boot() {
   try {
