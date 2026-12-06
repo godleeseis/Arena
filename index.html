@@ -491,6 +491,16 @@ body.dragging #main{overscroll-behavior:contain}
 .fsticky.stuck .top{padding-top:10px;padding-bottom:10px;gap:0}
 .fsticky.stuck .eyebrow,.fsticky.stuck .crumb{opacity:0;max-height:0}
 .fsticky.stuck .toprow h1{font-size:24px;line-height:30px}
+
+/* v0.8.3 */
+.rise.still,.rise.still.in{transition:none!important;animation:none!important;opacity:1;transform:none}
+.chk{transition:background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease)}
+.sel .chk,.chk.on{transform:none}
+.tdots.ghostdots{visibility:hidden}
+.movehere{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);z-index:4;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--acc);color:#0b0b0b;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.selban{justify-content:center;text-align:center}
+.selmode .tile,.selmode .tile:active{transform:none;transition:none}
+.selmode .tile .tbox{transition:none}
 </style>
 </head>
 <body>
@@ -935,8 +945,14 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.8.2';
+const VERSION = '0.8.3';
 const CHANGELOG = [
+  { v: '0.8.3', title: 'Quicker moving', items: [
+    'While selecting, tap any folder to move the selected items straight into it',
+    'Files sort themselves automatically — 1, 2, 3… then letters. No sort setting needed',
+    'Selecting no longer jumps you to another part of the page, and moving keeps your place',
+    'No more bounce when selecting',
+    'Slideshow removed'] },
   { v: '0.8.2', title: 'Easier Files', items: [
     'The Files bar with ☰ and + stays at the top while you scroll',
     'Select is now in the ••• menu of every folder, image, video and PDF'] },
@@ -1438,7 +1454,7 @@ function pickResults(rec, multi) {
 const byAdded = (a, b) => (a.order || 0) - (b.order || 0);
 const byName = (a, b) => String(a.name).localeCompare(String(b.name), undefined, { numeric: true, sensitivity: 'base' }) || byAdded(a, b);
 /* names decide the order, so renaming 4 to 5 really moves it. While naming one by one, keep the order stable. */
-const sorter = () => (S.sort === 'added' || UI.nameMode) ? byAdded : byName;
+const sorter = () => UI.nameMode ? byAdded : byName; /* always automatic: numbers in order, then letters */
 function kidsOf(parent) {
   const by = sorter(), at = o => Object.values(o).filter(n => n.parent === parent).sort(by);
   return { folders: at(S.nodes), files: at(S.files), pdfs: at(S.pdfs) };
@@ -1453,13 +1469,14 @@ function filesView() {
   if (cur && !node) { S.folder = null; return filesView(); }
   const { folders, files, pdfs } = kidsOf(cur ?? null);
   const nm = UI.nameMode, selMode = UI.fselMode;
-  const back = cur && h('button', { class: 'ibtn fill', 'data-up': '1', onclick: () => { S.folder = node.parent ?? null; UI.fsel.clear(); UI.fselMode = false; UI.nameMode = null; upd(true); }, 'aria-label': 'Back' }, icon('back'));
+  const back = cur && h('button', { class: 'ibtn fill', 'data-up': '1', onclick: () => { S.folder = node.parent ?? null; if (!UI.fselMode) UI.fsel.clear(); UI.nameMode = null; upd(true); }, 'aria-label': 'Back' }, icon('back'));
   const right = h('div', { class: 'row', style: 'gap:8px' },
     h('button', { class: 'ibtn fill', onclick: newFolder, 'aria-label': 'New folder' }, icon('plus')),
     h('button', { class: 'ibtn fill', onclick: filesMenu, 'aria-label': 'Menu' }, icon('menu')));
   const head = h('div', { class: 'topwrap fsticky' + (UI.stuck ? ' stuck' : '') }, h('div', { class: 'top' }, h('div', { class: 'eyebrow' }, icon('folder', 16), 'Library'), h('div', { class: 'toprow' }, back, h('h1', null, node ? node.name : 'Files'), right), cur && h('div', { class: 'crumb' }, pathOf(cur))));
-  const view = h('div', { class: 'view' }, head);
+  const view = h('div', { class: 'view' + (selMode ? ' selmode' : '') }, head);
   const wrap = h('div', { class: 'wrap' }); view.append(wrap);
+  if (selMode) wrap.append(h('div', { class: 'banner selban' }, UI.fsel.size ? `${UI.fsel.size} selected — tap a folder to move ${UI.fsel.size === 1 ? 'it' : 'them'} in` : 'Tap photos, videos or folders to select them'));
   if (nm) wrap.append(h('div', { class: 'banner' }, h('div', { class: 'grow' }, 'Tap files in order. Next name: ', h('b', null, nameSeq(nm.pattern, nm.i))),
     h('button', { class: 'btn ghost sm' + (nm.stack.length ? '' : ' off'), onclick: nameUndo }, 'Undo'), h('button', { class: 'btn pri sm', onclick: nameDone }, 'Done')));
   if (!folders.length && !files.length && !pdfs.length) wrap.append(h('div', { class: 'empty' }, icon('folder', 48), h('b', null, cur ? 'This folder is empty' : 'No folders yet'),
@@ -1468,25 +1485,26 @@ function filesView() {
   const grid = h('div', { class: 'grid' }); wrap.append(grid);
   folders.forEach((n, i) => {
     const on = UI.fsel.has(n.id);
-    grid.append(attachDrag(h('div', { class: 'tile folder rise', 'data-id': n.id, style: `--i:${Math.min(i, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(n.id) : UI.fsel.add(n.id); render(false); } else if (!nm) { S.folder = n.id; upd(true); } } },
+    grid.append(attachDrag(h('div', { class: 'tile folder rise', 'data-id': n.id, style: `--i:${Math.min(i, 14)}`, onclick: e => { if (selMode) { if (!on && UI.fsel.size && !e.target.closest('.tsel')) moveItems([...UI.fsel], n.id); else { on ? UI.fsel.delete(n.id) : UI.fsel.add(n.id); render(false); } } else if (!nm) { S.folder = n.id; upd(true); } } },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
+      selMode && UI.fsel.size && !on ? h('div', { class: 'movehere' }, icon('move', 14), 'Move here') : null,
       h('div', { class: 'tbox' }, n.icon && M[n.icon] ? fitEl(n.icon, { thumb: true }) : h('div', { class: 'fglyph' }, icon('folder', 54)), n.icon ? vbadge(n.icon) : null),
-      h('div', { class: 'tname' }, n.name), h('div', { class: 'tsub' }, countIn(n.id) + ' items'), !selMode && !nm && h('button', { class: 'tdots', 'aria-label': 'More options', onclick: e => { e.stopPropagation(); itemMenu('folder', n); } }, icon('dots', 20))), n.id));
+      h('div', { class: 'tname' }, n.name), h('div', { class: 'tsub' }, countIn(n.id) + ' items'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('folder', n); } }, icon('dots', 20))), n.id));
   });
   pdfs.forEach((d, i) => {
     const on = UI.fsel.has(d.id), first = d.sections.flatMap(c => c.mids)[0], n = d.sections.reduce((a, c) => a + c.mids.length, 0);
-    grid.append(attachDrag(h('div', { class: 'tile pdf rise', style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(d.id) : UI.fsel.add(d.id); render(false); } else if (!nm) openPdf(d); } },
+    grid.append(attachDrag(h('div', { class: 'tile pdf rise', 'data-k': d.id, style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(d.id) : UI.fsel.add(d.id); render(false); } else if (!nm) openPdf(d); } },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       h('div', { class: 'tbox' }, first && M[first] ? fitEl(first, { thumb: true }) : null, h('div', { class: 'pdfb' }, icon('pdf', 14), 'PDF')),
-      h('div', { class: 'tname' }, d.name), h('div', { class: 'tsub' }, n + ' pages'), !selMode && !nm && h('button', { class: 'tdots', 'aria-label': 'More options', onclick: e => { e.stopPropagation(); itemMenu('pdf', d); } }, icon('dots', 20))), d.id));
+      h('div', { class: 'tname' }, d.name), h('div', { class: 'tsub' }, n + ' pages'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('pdf', d); } }, icon('dots', 20))), d.id));
   });
   files.forEach((f, i) => {
     const on = UI.fsel.has(f.id), named = nm && nm.stack.findIndex(s => s.id === f.id);
-    grid.append(attachDrag(h('div', { class: 'tile rise', style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => fileTap(f, files) },
+    grid.append(attachDrag(h('div', { class: 'tile rise', 'data-k': f.id, style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => fileTap(f, files) },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       nm && named >= 0 && h('div', { class: 'badge' }, nm.start + named),
       h('div', { class: 'tbox' }, fitEl(f.mid, { thumb: true }), vbadge(f.mid)),
-      h('div', { class: 'tname' }, f.name), !selMode && !nm && h('button', { class: 'tdots', 'aria-label': 'More options', onclick: e => { e.stopPropagation(); itemMenu('file', f); } }, icon('dots', 20))), f.id));
+      h('div', { class: 'tname' }, f.name), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('file', f); } }, icon('dots', 20))), f.id));
   });
   if (selMode) {
     const n = UI.fsel.size, one = n === 1 && [...UI.fsel][0];
@@ -1582,12 +1600,10 @@ function itemMenu(kind, it) {
     { icon: 'select', label: 'Select', fn: () => { UI.fselMode = true; UI.fsel.clear(); UI.fsel.add(it.id); render(false); } },
     { icon: 'move', label: 'Move to…', fn: move },
     { icon: 'sword', label: 'Use in a tournament (as one character)', fn: () => { const mids = kidsOf(it.id).files.map(f => f.mid); if (!mids.length) return toast('This folder has no images or videos directly inside it'); useInTournament(mids, it.name); } },
-    { icon: 'slides', label: 'Play slideshow', fn: () => slideshowFolder(it.id) },
     { icon: 'pdf', label: 'Make PDF', fn: pdf },
     { icon: 'trash', label: 'Delete folder', danger: true, fn: del }
   ] : kind === 'pdf' ? [
     { icon: 'pdf', label: 'Open', fn: () => openPdf(it) },
-    { icon: 'slides', label: 'Play as slideshow', fn: () => openSlideshow(it.sections.flatMap(c => c.mids), 0, it.name) },
     { icon: 'edit', label: 'Rename', fn: rename },
     { icon: 'select', label: 'Select', fn: () => { UI.fselMode = true; UI.fsel.clear(); UI.fsel.add(it.id); render(false); } },
     { icon: 'move', label: 'Move to…', fn: move },
@@ -1762,71 +1778,6 @@ document.addEventListener('paste', e => {
   if (!got.links.length && !files.length) return;
   e.preventDefault(); putPasted(got);
 });
-/* ============ slideshow ============ */
-function slideshowFolder(id) {
-  const all = []; const walk = pid => { const k = kidsOf(pid); k.files.forEach(f => all.push(f.mid)); k.folders.forEach(f => walk(f.id)); };
-  walk(id);
-  if (!all.length) return toast('No images or videos here yet');
-  openSlideshow(all, 0, id ? S.nodes[id].name : 'Files');
-}
-function openSlideshow(mids, start = 0, title = '') {
-  mids = mids.filter(m => M[m]); if (!mids.length) return toast('Nothing to show');
-  let i = start, playing = true, timer = null, sound = false, dur = 4000, t0 = 0, left = 0;
-  layer('full', (el, api) => {
-    el.classList.add('viewer', 'slides');
-    const stage = h('div', { class: 'sstage' });
-    const many = mids.length > 40;
-    const bars = h('div', { class: 'sbars' }, many ? h('div', { class: 'sbar' }, h('i')) : mids.map(() => h('div', { class: 'sbar' }, h('i'))));
-    const cnt = h('div', { class: 'scnt' });
-    const pp = h('button', { class: 'ibtn', 'aria-label': 'Play or pause', onclick: e => { e.stopPropagation(); toggle(); } });
-    const snd = h('button', { class: 'ibtn', 'aria-label': 'Sound', onclick: e => { e.stopPropagation(); sound = !sound; const v = stage.querySelector('.slide.on video'); if (v) v.muted = !sound; drawBtns(); } });
-    const spd = h('button', { class: 'btn ghost sm', onclick: e => { e.stopPropagation(); dur = dur === 4000 ? 7000 : dur === 7000 ? 2500 : 4000; drawBtns(); if (playing) restart(); } });
-    const drawBtns = () => { pp.replaceChildren(icon(playing ? 'pause' : 'play', 22)); snd.replaceChildren(icon(sound ? 'vol' : 'mute', 22)); spd.textContent = (dur / 1000) + 's'; };
-    function barState() {
-      const list = [...bars.children];
-      if (many) { list[0].firstChild.style.cssText = `transition:none;transform:scaleX(${(i + 1) / mids.length})`; return; }
-      list.forEach((b, k) => { const f = b.firstChild; f.style.transition = 'none'; f.style.transform = `scaleX(${k < i ? 1 : 0})`; });
-    }
-    function animBar(ms) {
-      if (many) return; const f = bars.children[i].firstChild;
-      f.style.transition = 'none'; f.style.transform = `scaleX(${1 - ms / Math.max(ms, 1) * 1 + (dur - ms) / dur})`; void f.offsetWidth;
-      f.style.transition = `transform ${ms}ms linear`; f.style.transform = 'scaleX(1)';
-    }
-    function show(k, dir = 1) {
-      clearTimeout(timer); i = (k + mids.length) % mids.length;
-      const m = M[mids[i]], old = stage.querySelector('.slide.on');
-      const media = m.kind === 'video' ? h('video', { src: m.url, playsinline: true, autoplay: true, poster: m.poster || null }) : h('img', { src: m.url, alt: '', referrerpolicy: m.remote ? 'no-referrer' : null });
-      if (m.kind === 'video') { media.muted = !sound; media.play().catch(() => { }); media.addEventListener('ended', () => playing && show(i + 1)); }
-      const sl = h('div', { class: 'slide' + (m.kind === 'image' ? ' kb' : ''), style: `--kb:${dur + 1200}ms` }, h('div', { class: 'sbg', style: m.kind === 'image' ? `background-image:url("${m.url}")` : (m.poster ? `background-image:url("${m.poster}")` : '') }), media);
-      stage.append(sl); requestAnimationFrame(() => requestAnimationFrame(() => sl.classList.add('on')));
-      if (old) { old.classList.remove('on'); old.classList.add('off'); const ov = old.querySelector('video'); ov && ov.pause(); setTimeout(() => old.remove(), 700); }
-      cnt.textContent = `${i + 1} / ${mids.length}${title ? ' • ' + title : ''}`;
-      barState(); if (playing) schedule(dur);
-      if (!playing && m.kind === 'video') media.pause();
-    }
-    function schedule(ms) {
-      const m = M[mids[i]]; t0 = Date.now(); left = ms;
-      if (m.kind === 'video') { if (!many) { const f = bars.children[i].firstChild; const v = stage.querySelector('.slide:last-child video'); const tick = () => { if (!v.isConnected) return; f.style.transition = 'none'; f.style.transform = `scaleX(${v.duration ? v.currentTime / v.duration : 0})`; if (playing) requestAnimationFrame(tick); }; requestAnimationFrame(tick); } return; }
-      animBar(ms); timer = setTimeout(() => show(i + 1), ms);
-    }
-    function restart() { clearTimeout(timer); schedule(dur); }
-    function toggle() {
-      playing = !playing; drawBtns(); const v = stage.querySelector('.slide.on video') || stage.querySelector('.slide:last-child video');
-      if (playing) { if (v) v.play().catch(() => { }); schedule(M[mids[i]].kind === 'video' ? 0 : Math.max(600, left - 0)); }
-      else { clearTimeout(timer); left = Math.max(600, left - (Date.now() - t0)); if (v) v.pause(); if (!many) { const f = bars.children[i].firstChild, cs = getComputedStyle(f).transform; f.style.transition = 'none'; f.style.transform = cs; } }
-    }
-    stage.addEventListener('click', e => { const x = e.clientX / innerWidth; if (x < .3) show(i - 1, -1); else if (x > .7) show(i + 1); else toggle(); });
-    let x0 = null;
-    stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-    stage.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) { e.preventDefault(); show(i + (dx < 0 ? 1 : -1)); } });
-    const key = e => { if (e.key === 'ArrowRight') show(i + 1); else if (e.key === 'ArrowLeft') show(i - 1); else if (e.key === ' ') { e.preventDefault(); toggle(); } else if (e.key === 'Escape') api.close(); };
-    document.addEventListener('keydown', key);
-    api.onclose = () => { clearTimeout(timer); playing = false; document.removeEventListener('keydown', key); el.querySelectorAll('video').forEach(v => v.pause()); };
-    el.append(stage, h('div', { class: 'stop' }, bars, h('div', { class: 'row', style: 'gap:8px' }, h('button', { class: 'ibtn', 'aria-label': 'Close', onclick: () => api.close() }, icon('x')), cnt, spd, snd, pp)));
-    drawBtns(); show(start);
-  });
-}
-
 /* ============ duplicate finder ============ */
 async function fingerprint(mid) {
   const m = M[mid]; if (!m) return null; if (m.fp) return m.fp;
@@ -1880,11 +1831,9 @@ function filesMenu() {
     { icon: 'folder', label: 'New folder', fn: newFolder },
     { icon: 'upload', label: 'Add images / videos', fn: addFilesHere },
     { icon: 'paste', label: 'Paste images', fn: pasteHere },
-    { icon: 'slides', label: 'Slideshow', fn: () => slideshowFolder(S.folder ?? null) },
     { icon: 'copy', label: 'Find duplicates', fn: findDuplicates },
     { icon: 'trophy', label: 'Multi add files from tournament', fn: importFromTournament },
     { icon: 'tag', label: 'Multi name', fn: multiNameSheet },
-    { icon: 'list', label: S.sort === 'added' ? 'Sort: order added (tap for by name)' : 'Sort: by name 1, 2, 3 (tap for order added)', fn: () => { S.sort = S.sort === 'added' ? 'name' : 'added'; upd(); toast(S.sort === 'added' ? 'Sorted by order added' : 'Sorted by name'); } },
     node && { icon: 'edit', label: 'Edit this folder (name & icon)', fn: () => editFolder(node) },
     node && { icon: 'trash', label: 'Delete this folder', danger: true, fn: async () => { if (await confirmBox({ title: `Delete “${node.name}”?`, text: 'Everything inside it is deleted too.' })) { S.folder = node.parent ?? null; removeNode(node.id); gc(); upd(true); } } }
   ]);
@@ -2032,10 +1981,15 @@ function confetti() {
 const TABS = [['home', 'Home', 'house'], ['tourney', 'Tournament', 'sword'], ['saved', 'Saved', 'trophy'], ['files', 'Files', 'folder']];
 function render(anim) {
   const main = $('#main'), sc = main.scrollTop;
+  /* remember which tile is at the top of the screen, so the page doesn't jump */
+  let anchor = null;
+  if (!anim) { const top = 90; for (const t of main.querySelectorAll('.tile')) { const r = t.getBoundingClientRect(); if (r.bottom > top) { anchor = { k: t.dataset.k || t.dataset.id, y: r.top }; break; } } }
   const view = S.tab === 'home' ? homeView() : S.tab === 'tourney' ? tourneyView() : S.tab === 'saved' ? savedView() : filesView();
   if (anim) view.classList.add('enter');
+  if (!anim) view.querySelectorAll('.rise').forEach(r => r.classList.add('in', 'settled', 'still'));
   main.replaceChildren(view);
   main.scrollTop = anim ? 0 : sc;
+  if (anchor && anchor.k) { const t = view.querySelector(`.tile[data-k="${anchor.k}"],.tile[data-id="${anchor.k}"]`); if (t) main.scrollTop += t.getBoundingClientRect().top - anchor.y; }
   const rises = [...view.querySelectorAll('.rise')];
   if (anim && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => {
