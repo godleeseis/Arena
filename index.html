@@ -481,6 +481,16 @@ body.dragging #main{overscroll-behavior:contain}
 .bbar{gap:6px}
 .bbar .ibtn{width:38px;height:38px;flex:none}
 .bbar .title-3,.bbar .rsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* sticky Files header */
+.fsticky{position:sticky;top:0;z-index:6;transition:background-color .4s var(--ease),box-shadow .4s var(--ease),backdrop-filter .4s var(--ease)}
+.fsticky .top{transition:padding .4s var(--ease),gap .4s var(--ease)}
+.fsticky .eyebrow,.fsticky .crumb{transition:opacity .3s var(--ease),max-height .4s var(--ease),margin .4s var(--ease);max-height:24px;overflow:hidden}
+.fsticky .toprow h1{transition:font-size .4s var(--ease),line-height .4s var(--ease)}
+.fsticky.stuck{background:rgba(12,12,14,.78);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:0 1px 0 var(--bd),0 12px 32px rgba(0,0,0,.4);padding-top:env(safe-area-inset-top)}
+.fsticky.stuck .top{padding-top:10px;padding-bottom:10px;gap:0}
+.fsticky.stuck .eyebrow,.fsticky.stuck .crumb{opacity:0;max-height:0}
+.fsticky.stuck .toprow h1{font-size:24px;line-height:30px}
 </style>
 </head>
 <body>
@@ -925,8 +935,11 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.8.1';
+const VERSION = '0.8.2';
 const CHANGELOG = [
+  { v: '0.8.2', title: 'Easier Files', items: [
+    'The Files bar with ☰ and + stays at the top while you scroll',
+    'Select is now in the ••• menu of every folder, image, video and PDF'] },
   { v: '0.8.1', title: 'Fix', items: [
     'Picking a folder name from a tournament no longer shows “false”'] },
   { v: '0.8', title: 'Quick battles & slideshows', items: [
@@ -1444,7 +1457,7 @@ function filesView() {
   const right = h('div', { class: 'row', style: 'gap:8px' },
     h('button', { class: 'ibtn fill', onclick: newFolder, 'aria-label': 'New folder' }, icon('plus')),
     h('button', { class: 'ibtn fill', onclick: filesMenu, 'aria-label': 'Menu' }, icon('menu')));
-  const head = h('div', { class: 'topwrap' }, h('div', { class: 'top' }, h('div', { class: 'eyebrow' }, icon('folder', 16), 'Library'), h('div', { class: 'toprow' }, back, h('h1', null, node ? node.name : 'Files'), right), cur && h('div', { class: 'crumb' }, pathOf(cur))));
+  const head = h('div', { class: 'topwrap fsticky' + (UI.stuck ? ' stuck' : '') }, h('div', { class: 'top' }, h('div', { class: 'eyebrow' }, icon('folder', 16), 'Library'), h('div', { class: 'toprow' }, back, h('h1', null, node ? node.name : 'Files'), right), cur && h('div', { class: 'crumb' }, pathOf(cur))));
   const view = h('div', { class: 'view' }, head);
   const wrap = h('div', { class: 'wrap' }); view.append(wrap);
   if (nm) wrap.append(h('div', { class: 'banner' }, h('div', { class: 'grow' }, 'Tap files in order. Next name: ', h('b', null, nameSeq(nm.pattern, nm.i))),
@@ -1566,6 +1579,7 @@ function itemMenu(kind, it) {
   const items = kind === 'folder' ? [
     { icon: 'folderopen', label: 'Open', fn: () => { S.folder = it.id; upd(true); } },
     { icon: 'edit', label: 'Rename / change icon', fn: () => editFolder(it) },
+    { icon: 'select', label: 'Select', fn: () => { UI.fselMode = true; UI.fsel.clear(); UI.fsel.add(it.id); render(false); } },
     { icon: 'move', label: 'Move to…', fn: move },
     { icon: 'sword', label: 'Use in a tournament (as one character)', fn: () => { const mids = kidsOf(it.id).files.map(f => f.mid); if (!mids.length) return toast('This folder has no images or videos directly inside it'); useInTournament(mids, it.name); } },
     { icon: 'slides', label: 'Play slideshow', fn: () => slideshowFolder(it.id) },
@@ -1575,11 +1589,13 @@ function itemMenu(kind, it) {
     { icon: 'pdf', label: 'Open', fn: () => openPdf(it) },
     { icon: 'slides', label: 'Play as slideshow', fn: () => openSlideshow(it.sections.flatMap(c => c.mids), 0, it.name) },
     { icon: 'edit', label: 'Rename', fn: rename },
+    { icon: 'select', label: 'Select', fn: () => { UI.fselMode = true; UI.fsel.clear(); UI.fsel.add(it.id); render(false); } },
     { icon: 'move', label: 'Move to…', fn: move },
     { icon: 'trash', label: 'Delete PDF', danger: true, fn: del }
   ] : [
     { icon: M[it.mid] && M[it.mid].kind === 'video' ? 'play' : 'image', label: 'Open', fn: () => fileTap(it, kidsOf(it.parent ?? null).files) },
     { icon: 'edit', label: 'Rename', fn: rename },
+    { icon: 'select', label: 'Select', fn: () => { UI.fselMode = true; UI.fsel.clear(); UI.fsel.add(it.id); render(false); } },
     { icon: 'move', label: 'Move to…', fn: move },
     { icon: 'sword', label: `Use this ${M[it.mid] && M[it.mid].kind === 'video' ? 'video' : 'image'} in a tournament`, fn: () => useInTournament([it.mid], it.name) },
     it.parent && S.nodes[it.parent] && { icon: 'folder', label: 'Use as folder icon', fn: () => { S.nodes[it.parent].icon = it.mid; upd(); toast('Folder icon updated'); } },
@@ -1869,7 +1885,6 @@ function filesMenu() {
     { icon: 'trophy', label: 'Multi add files from tournament', fn: importFromTournament },
     { icon: 'tag', label: 'Multi name', fn: multiNameSheet },
     { icon: 'list', label: S.sort === 'added' ? 'Sort: order added (tap for by name)' : 'Sort: by name 1, 2, 3 (tap for order added)', fn: () => { S.sort = S.sort === 'added' ? 'name' : 'added'; upd(); toast(S.sort === 'added' ? 'Sorted by order added' : 'Sorted by name'); } },
-    { icon: 'select', label: 'Select (make PDF, delete)', fn: () => { UI.fselMode = true; UI.fsel.clear(); render(false); } },
     node && { icon: 'edit', label: 'Edit this folder (name & icon)', fn: () => editFolder(node) },
     node && { icon: 'trash', label: 'Delete this folder', danger: true, fn: async () => { if (await confirmBox({ title: `Delete “${node.name}”?`, text: 'Everything inside it is deleted too.' })) { S.folder = node.parent ?? null; removeNode(node.id); gc(); upd(true); } } }
   ]);
@@ -2038,6 +2053,12 @@ document.addEventListener('keydown', e => {
   const d = D(), m = d.matches[d.picks.length]; if (!m) return;
   if (e.key === 'ArrowLeft') choose(m.a); else if (e.key === 'ArrowRight') choose(m.b); else if (e.key === 'Backspace') undo();
 });
+/* Files header follows you down the page */
+document.addEventListener('scroll', e => {
+  if (e.target.id !== 'main') return;
+  const on = e.target.scrollTop > 48; if (on === !!UI.stuck) return; UI.stuck = on;
+  document.querySelectorAll('.fsticky').forEach(x => x.classList.toggle('stuck', on));
+}, true);
 (async function boot() {
   try {
     await IDB.open(); persist = true;
