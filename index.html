@@ -498,9 +498,23 @@ body.dragging #main{overscroll-behavior:contain}
 .sel .chk,.chk.on{transform:none}
 .tdots.ghostdots{visibility:hidden}
 .movehere{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);z-index:4;display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--acc);color:#0b0b0b;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
-.selban{justify-content:center;text-align:center}
+.selban{text-align:left}
 .selmode .tile,.selmode .tile:active{transform:none;transition:none}
 .selmode .tile .tbox{transition:none}
+
+/* v0.9 */
+.tfc{padding:12px 14px;border-radius:var(--r2)}
+.tfc .pickrow{margin-top:8px}
+.warnchip{color:#e5be78;background:rgba(229,190,120,.14)}
+.stepper{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r2);background:var(--g1);border:1px solid var(--bd);font-weight:600}
+.stepn{min-width:28px;text-align:center;font-size:22px}
+
+.dock .btn.txt{font-size:15px;gap:6px;white-space:nowrap;padding:0 6px}
+.dock .btn.ghost.txt{flex:1.6}
+@media(max-width:430px){.dock .btn.txt .ic{display:none}}
+.dock .btn.sq48{flex:0 0 48px;padding:0}
+.bfprev{display:flex;flex-wrap:wrap;gap:6px}
+.bfprev .chip{font-size:13px;line-height:24px;padding:0 10px}
 </style>
 </head>
 <body>
@@ -945,8 +959,14 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.8.3';
+const VERSION = '0.9.1';
 const CHANGELOG = [
+  { v: '0.9.1', title: 'Bulk folders', items: [
+    'Files → ☰ → Bulk make folders: pick how many and type the first name (ch1 or 1.) — the rest count up'] },
+  { v: '0.9', title: 'Tournaments from Files', items: [
+    'Select your character folders in Files and tap Tournament — each folder becomes a character',
+    'Choose how many images each character uses, and tap to pick exactly which ones (numbered in battle order)',
+    'No more adding characters one by one'] },
   { v: '0.8.3', title: 'Quicker moving', items: [
     'While selecting, tap any folder to move the selected items straight into it',
     'Files sort themselves automatically — 1, 2, 3… then letters. No sort setting needed',
@@ -1476,7 +1496,9 @@ function filesView() {
   const head = h('div', { class: 'topwrap fsticky' + (UI.stuck ? ' stuck' : '') }, h('div', { class: 'top' }, h('div', { class: 'eyebrow' }, icon('folder', 16), 'Library'), h('div', { class: 'toprow' }, back, h('h1', null, node ? node.name : 'Files'), right), cur && h('div', { class: 'crumb' }, pathOf(cur))));
   const view = h('div', { class: 'view' + (selMode ? ' selmode' : '') }, head);
   const wrap = h('div', { class: 'wrap' }); view.append(wrap);
-  if (selMode) wrap.append(h('div', { class: 'banner selban' }, UI.fsel.size ? `${UI.fsel.size} selected — tap a folder to move ${UI.fsel.size === 1 ? 'it' : 'them'} in` : 'Tap photos, videos or folders to select them'));
+  if (selMode) { const all = [...folders, ...pdfs, ...files], every = all.length && all.every(x => UI.fsel.has(x.id));
+    wrap.append(h('div', { class: 'banner selban' }, h('div', { class: 'grow' }, !UI.fsel.size ? 'Tap photos, videos or folders to select them' : selHasFolder() ? `${UI.fsel.size} selected — tap Tournament to battle these folders` : `${UI.fsel.size} selected — tap a folder to move ${UI.fsel.size === 1 ? 'it' : 'them'} in`),
+      h('button', { class: 'btn ghost sm', onclick: () => { all.forEach(x => every ? UI.fsel.delete(x.id) : UI.fsel.add(x.id)); render(false); } }, every ? 'None' : 'Select all'))); }
   if (nm) wrap.append(h('div', { class: 'banner' }, h('div', { class: 'grow' }, 'Tap files in order. Next name: ', h('b', null, nameSeq(nm.pattern, nm.i))),
     h('button', { class: 'btn ghost sm' + (nm.stack.length ? '' : ' off'), onclick: nameUndo }, 'Undo'), h('button', { class: 'btn pri sm', onclick: nameDone }, 'Done')));
   if (!folders.length && !files.length && !pdfs.length) wrap.append(h('div', { class: 'empty' }, icon('folder', 48), h('b', null, cur ? 'This folder is empty' : 'No folders yet'),
@@ -1485,9 +1507,9 @@ function filesView() {
   const grid = h('div', { class: 'grid' }); wrap.append(grid);
   folders.forEach((n, i) => {
     const on = UI.fsel.has(n.id);
-    grid.append(attachDrag(h('div', { class: 'tile folder rise', 'data-id': n.id, style: `--i:${Math.min(i, 14)}`, onclick: e => { if (selMode) { if (!on && UI.fsel.size && !e.target.closest('.tsel')) moveItems([...UI.fsel], n.id); else { on ? UI.fsel.delete(n.id) : UI.fsel.add(n.id); render(false); } } else if (!nm) { S.folder = n.id; upd(true); } } },
+    grid.append(attachDrag(h('div', { class: 'tile folder rise', 'data-id': n.id, style: `--i:${Math.min(i, 14)}`, onclick: e => { if (selMode) { if (!on && UI.fsel.size && !selHasFolder() && !e.target.closest('.tsel')) moveItems([...UI.fsel], n.id); else { on ? UI.fsel.delete(n.id) : UI.fsel.add(n.id); render(false); } } else if (!nm) { S.folder = n.id; upd(true); } } },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
-      selMode && UI.fsel.size && !on ? h('div', { class: 'movehere' }, icon('move', 14), 'Move here') : null,
+      selMode && UI.fsel.size && !on && !selHasFolder() ? h('div', { class: 'movehere' }, icon('move', 14), 'Move here') : null,
       h('div', { class: 'tbox' }, n.icon && M[n.icon] ? fitEl(n.icon, { thumb: true }) : h('div', { class: 'fglyph' }, icon('folder', 54)), n.icon ? vbadge(n.icon) : null),
       h('div', { class: 'tname' }, n.name), h('div', { class: 'tsub' }, countIn(n.id) + ' items'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('folder', n); } }, icon('dots', 20))), n.id));
   });
@@ -1511,9 +1533,10 @@ function filesView() {
     view.append(h('div', { class: 'dock' }, h('div', null,
       h('button', { class: 'btn ghost sq48', onclick: () => { UI.fsel.clear(); UI.fselMode = false; render(false); }, 'aria-label': 'Cancel' }, icon('x', 18)),
       one && S.files[one] && cur && h('button', { class: 'btn ghost', onclick: () => { node.icon = S.files[one].mid; UI.fsel.clear(); UI.fselMode = false; upd(); toast('Folder icon updated'); } }, 'Icon'),
-      h('button', { class: 'btn pri' + (n ? '' : ' off'), onclick: async () => { if (!n) return; const t = await pickFolder(`Move ${n} item${n === 1 ? '' : 's'} to…`, [...UI.fsel]); if (t !== undefined) moveItems([...UI.fsel], t); } }, icon('move', 18), 'Move'),
-      h('button', { class: 'btn ghost' + (n ? '' : ' off'), onclick: makePdf }, icon('pdf', 18), 'PDF'),
-      h('button', { class: 'btn dng' + (n ? '' : ' off'), onclick: deleteSelected }, icon('trash', 18), n ? String(n) : ''))));
+      h('button', { class: 'btn pri txt' + (n ? '' : ' off'), onclick: async () => { if (!n) return; const t = await pickFolder(`Move ${n} item${n === 1 ? '' : 's'} to…`, [...UI.fsel]); if (t !== undefined) moveItems([...UI.fsel], t); } }, icon('move', 18), 'Move'),
+      h('button', { class: 'btn ghost txt' + (n ? '' : ' off'), onclick: () => n && makeTourFromFiles([...UI.fsel]) }, icon('sword', 18), 'Tournament'),
+      h('button', { class: 'btn ghost sq48' + (n ? '' : ' off'), onclick: makePdf, 'aria-label': 'Make PDF' }, icon('pdf', 18)),
+      h('button', { class: 'btn dng' + (n ? '' : ' off'), style: 'flex:0 0 64px', onclick: deleteSelected, 'aria-label': 'Delete' }, icon('trash', 18), n ? String(n) : ''))));
   }
   return view;
 }
@@ -1778,6 +1801,61 @@ document.addEventListener('paste', e => {
   if (!got.links.length && !files.length) return;
   e.preventDefault(); putPasted(got);
 });
+/* ============ selected folders -> a tournament ============ */
+/* each selected folder is a character (its images/videos inside); a selected loose file is a character of its own */
+const selHasFolder = () => [...UI.fsel].some(id => S.nodes[id]);
+function makeTourFromFiles(ids) {
+  const chars = [];
+  ids.map(id => S.nodes[id] || S.files[id]).filter(Boolean).sort(byName).forEach(x => {
+    if (S.nodes[x.id]) { const mids = kidsOf(x.id).files.map(f => f.mid).filter(m => M[m]); if (mids.length) chars.push({ name: x.name, mids }); }
+    else if (S.files[x.id] && M[x.mid]) chars.push({ name: x.name, mids: [x.mid] });
+  });
+  if (chars.length < 2) return toast(chars.length ? 'Select at least 2 folders that have images or videos in them' : 'Those folders are empty — add images first');
+  const maxN = Math.max(...chars.map(c => c.mids.length));
+  let N = Math.min(2, maxN);
+  chars.forEach(c => c.pick = c.mids.slice(0, N));
+  sheet((p, api) => {
+    const name = h('input', { class: 'inp', value: `Tournament ${(S.tn || 0) + 1}`, autocomplete: 'off', enterkeyhint: 'done' });
+    const num = h('b', { class: 'stepn' }), list = h('div', { style: 'display:flex;flex-direction:column;gap:10px' }), go = h('button', { class: 'btn pri block' });
+    const setN = v => {
+      N = Math.max(1, Math.min(maxN, v));
+      chars.forEach(c => { c.pick = c.pick.slice(0, N); for (const m of c.mids) { if (c.pick.length >= Math.min(N, c.mids.length)) break; if (!c.pick.includes(m)) c.pick.push(m); } });
+      draw();
+    };
+    function draw() {
+      num.textContent = N;
+      list.replaceChildren(...chars.map(c => {
+        const short = c.mids.length < N;
+        return h('div', { class: 'card tfc' },
+          h('div', { class: 'row', style: 'gap:8px' }, h('div', { class: 'grow', style: 'font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, c.name),
+            h('span', { class: 'chip' + (c.pick.length === Math.min(N, c.mids.length) ? '' : ' warnchip') }, `${c.pick.length}/${N}`), short ? h('span', { class: 'chip warnchip' }, `only ${c.mids.length}`) : null),
+          h('div', { class: 'pickrow' }, c.mids.map(m => { const k = c.pick.indexOf(m);
+            return h('div', { class: 'pk' + (k >= 0 ? ' cur' : ''), onclick: () => {
+              if (k >= 0) c.pick.splice(k, 1); else { if (c.pick.length >= N) c.pick.shift(); c.pick.push(m); }
+              draw(); } }, fitEl(m, { thumb: true }), vbadge(m), k >= 0 ? h('span', { class: 'pkb' }, String(k + 1)) : null); })));
+      }));
+      const rounds = Math.min(...chars.map(c => c.pick.length)), empty = chars.find(c => !c.pick.length);
+      go.disabled = !!empty;
+      go.replaceChildren(icon('sword', 18), empty ? `Pick images for ${empty.name}` : `Create • ${chars.length} characters • ${rounds} battle${rounds === 1 ? '' : 's'} each`);
+    }
+    go.onclick = () => {
+      if (chars.some(c => !c.pick.length)) return;
+      const nm = name.value.trim() || `Tournament ${(S.tn || 0) + 1}`; S.tn = (S.tn || 0) + 1;
+      const players = chars.map(c => ({ id: uid(), name: c.name, prev: '', prev2: '', media: c.pick.slice(), icon: 0 }));
+      UI.fsel.clear(); UI.fselMode = false; api.close();
+      spawnTour(players, nm); toast(`“${nm}” is ready — press Start tournament`);
+    };
+    p.append(h('h2', null, 'Make a tournament'),
+      h('div', { class: 'hint' }, `${chars.length} characters from your files. Choose how many images each one uses, then tap images to pick which ones — the numbers show which battle uses it.`),
+      name,
+      h('div', { class: 'stepper' }, h('span', { class: 'grow' }, 'Images per character'),
+        h('button', { class: 'ibtn fill', onclick: () => setN(N - 1), 'aria-label': 'Fewer' }, h('span', { style: 'font-size:22px;line-height:1' }, '−')), num,
+        h('button', { class: 'ibtn fill', onclick: () => setN(N + 1), 'aria-label': 'More' }, icon('plus', 18))),
+      list, go);
+    draw();
+  });
+}
+
 /* ============ duplicate finder ============ */
 async function fingerprint(mid) {
   const m = M[mid]; if (!m) return null; if (m.fp) return m.fp;
@@ -1829,6 +1907,7 @@ function filesMenu() {
   const cur = S.folder, node = cur && S.nodes[cur];
   menuSheet(node ? node.name : 'Files', [
     { icon: 'folder', label: 'New folder', fn: newFolder },
+    { icon: 'layers', label: 'Bulk make folders', fn: bulkFolders },
     { icon: 'upload', label: 'Add images / videos', fn: addFilesHere },
     { icon: 'paste', label: 'Paste images', fn: pasteHere },
     { icon: 'copy', label: 'Find duplicates', fn: findDuplicates },
@@ -1860,6 +1939,32 @@ function folderDialog({ title, name = '', icon: ic0 = null, ok = 'Save' }) {
         h('div', { class: 'btns' }, h('button', { class: 'btn ghost', onclick: () => api.close() }, 'Cancel'), h('button', { class: 'btn pri', onclick: go }, ok)));
       setTimeout(() => inp.focus(), 80);
     });
+  });
+}
+function bulkFolders() {
+  sheet((p, api) => {
+    let count = 5, pattern = 'ch1';
+    const prev = h('div', { class: 'bfprev' });
+    const draw = () => {
+      const pat = pattern.trim() || '1.', n = Math.max(1, Math.min(200, count | 0));
+      const show = n <= 8 ? [...Array(n)].map((_, i) => nameSeq(pat, i)) : [0, 1, 2, 3].map(i => nameSeq(pat, i)).concat('…', nameSeq(pat, n - 1));
+      prev.replaceChildren(...show.map(t => h('span', { class: 'chip' }, t)));
+      go.textContent = `Make ${n} folder${n === 1 ? '' : 's'}`;
+    };
+    const num = h('input', { class: 'inp', type: 'number', min: 1, max: 200, value: count, inputmode: 'numeric', oninput: e => { count = parseInt(e.target.value) || 0; draw(); } });
+    const pat = h('input', { class: 'inp', value: pattern, autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'done', oninput: e => { pattern = e.target.value; draw(); } });
+    const quick = ['ch1', '1.', '1', '1st', 'Character 1'].map(t => h('button', { class: 'btn ghost sm', onclick: () => { pattern = pat.value = t; draw(); } }, t));
+    const go = h('button', { class: 'btn pri block', onclick: () => {
+      const pat0 = pattern.trim() || '1.', n = Math.max(1, Math.min(200, count | 0)), parent = S.folder ?? null;
+      for (let i = 0; i < n; i++) { const id = uid(); S.nodes[id] = { id, name: nameSeq(pat0, i), icon: null, parent, order: S.seq++ }; }
+      api.close(); upd(); toast(`Made ${n} folder${n === 1 ? '' : 's'}`);
+    } });
+    p.append(h('h2', null, 'Bulk make folders'),
+      h('div', null, h('label', { class: 'fl' }, 'How many folders'), num),
+      h('div', null, h('label', { class: 'fl' }, 'Name of the first one'), pat, h('div', { class: 'hint', style: 'margin-top:8px' }, 'The number counts up: ch1 → ch2, ch3… or 1. → 2., 3.…')),
+      h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' }, quick),
+      h('div', null, h('label', { class: 'fl' }, 'You’ll get'), prev), go);
+    draw();
   });
 }
 async function newFolder() {
