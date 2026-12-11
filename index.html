@@ -570,6 +570,71 @@ img,video,canvas{-webkit-touch-callout:none!important;-webkit-user-select:none;u
 img{pointer-events:none}
 video{-webkit-touch-callout:none}
 .pdfbody video,.vstage video{pointer-events:auto}
+
+.vscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.vitem{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:4px 0 calc(12px + env(safe-area-inset-bottom))}
+.vitem img,.vitem video{max-width:100%;max-height:100%;object-fit:contain}
+.vitem video{pointer-events:auto}
+.pdfexp{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;width:34px;height:34px}
+.toast{display:flex;align-items:center;gap:14px}
+.toast .tact{border:0;background:transparent;color:var(--acc);font:700 14px/20px inherit;font-family:inherit;padding:4px 2px;white-space:nowrap}
+.stars{position:relative;display:inline-block;color:rgba(255,255,255,.2);letter-spacing:1px;font-size:14px;line-height:1;white-space:nowrap}
+.stars i{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#e5be78;font-style:normal}
+.odds{margin-top:14px;padding:12px 14px;border-radius:var(--r2);background:var(--g1);border:1px solid var(--bd)}
+.odds .orow{display:flex;justify-content:space-between;align-items:center;font-size:13px;line-height:18px;color:var(--mut)}
+.odds .orow b{font-weight:600;color:var(--tx);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.odds .orow.pc{font:700 20px/28px var(--mono);color:var(--tx)}
+.obar{height:8px;border-radius:8px;background:#e5be78;overflow:hidden;margin:6px 0 2px}
+.obar i{display:block;height:100%;background:var(--acc);border-radius:8px 0 0 8px;transition:width .5s var(--ease)}
+.todd{flex:none;font:600 12px var(--mono);color:var(--mut);min-width:34px;text-align:right}
+.bpts.sm{font-size:15px}
+.duel.fast{margin-top:10px;gap:6px}
+.duel.fast .dmedia{height:calc(100dvh - 250px);min-height:300px;max-height:none}
+.fcard .fover{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:28px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.85));pointer-events:none}
+.fcard .dname{font-size:16px;line-height:22px;min-width:0}
+.fcard:active{transform:scale(.98)}
+.fhint{text-align:center;margin-top:10px}
+.srow{width:100%;cursor:pointer;color:inherit}
+.rbig{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.rbig b{font:700 22px/26px var(--mono)}
+.bigrate{font:700 56px/64px var(--mono);letter-spacing:-.02em}
+.stats .stat{min-width:0}
+.h2h{font:700 16px var(--mono)}
+.h2h.good{color:var(--acc)}.h2h.bad{color:var(--danger)}
+.moreb{margin-top:16px}
+.tbox img,.tbox video{background:var(--g1)}
+/* ---- 1.1 smoothness & polish ---- */
+button,.tile,.dcard,.card,.mitem,.rrow,[role=button]{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tile{content-visibility:auto;contain-intrinsic-size:auto 170px}
+img.ld{opacity:0;transition:opacity .38s var(--ease)}
+img.ld.on{opacity:1}
+.tbox:has(img:not([src])),.mthumb:has(img:not([src])){background:linear-gradient(100deg,var(--g1) 30%,var(--g3) 50%,var(--g1) 70%) 0 0/200% 100%;animation:shimmer 1.3s linear infinite}
+@keyframes cardin{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.dcard.lost{filter:none;opacity:.22;transform:scale(.94)}
+.dcard{transition:transform .35s var(--spring),opacity .3s var(--ease),border-color .25s var(--ease),box-shadow .3s var(--ease)}
+.dcard:active{transform:scale(.985)}
+.dcard.won{animation:wonpulse .5s var(--spring)}
+@keyframes wonpulse{0%{transform:scale(1)}45%{transform:scale(1.05)}100%{transform:scale(1.03)}}
+.duel.fast .dcard{animation-duration:.22s}
+.duel.fast .dcard:nth-of-type(2){animation-delay:.03s}
+.obar i{animation:obarin .8s var(--ease) both}
+@keyframes obarin{from{width:50%}}
+.srow{animation:liin .45s var(--ease) both;animation-delay:calc(var(--i,0)*35ms);transition:transform .3s var(--spring),background-color .3s var(--ease)}
+.srow:active{transform:scale(.98)}
+.bigrate{animation:ratepop .7s var(--spring) both}
+@keyframes ratepop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.rhero{position:relative;overflow:hidden}
+.rhero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);transform:translateX(-120%);animation:sheen 2.4s var(--ease) .6s 1 both}
+@keyframes sheen{to{transform:translateX(120%)}}
+.toast{will-change:transform,opacity}
+.panel,.layer.full{will-change:transform,opacity}
+.btn,.ibtn,.mitem,.tile,.card{-webkit-tap-highlight-color:transparent}
+.btn.pri{box-shadow:0 8px 28px rgba(255,255,255,.14)}
+.btn.pri:active{box-shadow:0 2px 10px rgba(255,255,255,.12)}
+.board.live .brow{transition:transform .55s var(--ease),border-color .3s var(--ease),background-color .3s var(--ease)}
+.todd{transition:color .3s var(--ease)}
+@media(prefers-reduced-motion:reduce){.rhero::after,.obar i,.srow,.bigrate{animation:none!important}img.ld{transition:none}}
 </style>
 </head>
 <body>
@@ -651,6 +716,11 @@ const IC = {
 function icon(n, sz = 22) { return h('span', { class: 'ic', html: `<svg viewBox="0 0 256 256" width="${sz}" height="${sz}" fill="currentColor" aria-hidden="true">${IC[n]}</svg>` }); }
 const ord = n => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const pts1 = n => `${n} ${n === 1 ? 'point' : 'points'}`;
+/* a character keeps the same key through redo / rematch / rename, so stats follow it */
+const keyOf = p => p.key || p.src || p.id;
+const starsEl = r => h('span', { class: 'stars' }, h('i', { style: `width:${Math.max(0, Math.min(10, r)) * 10}%` }, '★★★★★'), '★★★★★');
+const scoreOf = r => r.lbl != null ? r.lbl : String(r.pts);
+const mbTxt = n => n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : Math.max(n > 0 ? 1 : 0, Math.round(n / 1048576)) + ' MB';
 const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 /* "1." -> 1. 2. 3.   "1st" -> 1st 2nd 3rd   "Fighter 7" -> Fighter 7, Fighter 8 */
 function nameSeq(pattern, i) {
@@ -700,6 +770,7 @@ const IDB = {
   putOne(rec) { return this.tx('media', 'readwrite', s => s.put(rec)); },
   delMedia(ids) { this.tx('posters', 'readwrite', s => ids.forEach(id => s.delete(id))).catch(() => { }); return this.tx('media', 'readwrite', s => ids.forEach(id => s.delete(id))); },
   putPoster(id, blob) { return this.tx('posters', 'readwrite', s => s.put(blob, id)); },
+  clearPosters() { return this.tx('posters', 'readwrite', s => s.clear()); },
   posters() { return new Promise((res, rej) => { const out = {}, r = this.db.transaction('posters').objectStore('posters').openCursor(); r.onsuccess = () => { const c = r.result; if (c) { out[c.key] = c.value; c.continue(); } else res(out); }; r.onerror = () => rej(r.error); }); }
 };
 let pillEl = null;
@@ -753,13 +824,13 @@ function ingest(files) {
   const ids = [], batch = [];
   for (const f of files) {
     const id = uid(), kind = kindOf(f), name = (f.name || 'Untitled').replace(/\.[^.]+$/, '');
-    M[id] = { url: URL.createObjectURL(f), kind, name, lm: f.lastModified || 0 };
+    M[id] = { url: URL.createObjectURL(f), kind, name, lm: f.lastModified || 0, size: f.size || 0 };
     ids.push(id); batch.push({ id, blob: f, kind, name, lm: M[id].lm });
   }
   if (persist && batch.length) { pending++; showPill(); storeMedia(batch).finally(() => { pending--; showPill(); }); try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { } }
   return ids;
 }
-function gc() {
+function usedSet() {
   const used = new Set(HOLD);
   const addP = p => p.media.forEach(m => used.add(m));
   S.tours.forEach(t => t.players.forEach(addP));
@@ -767,9 +838,24 @@ function gc() {
   Object.values(S.files).forEach(f => used.add(f.mid));
   Object.values(S.pdfs).forEach(d => d.sections.forEach(c => c.mids.forEach(m => used.add(m))));
   Object.values(S.nodes).forEach(n => n.icon && used.add(n.icon));
+  return used;
+}
+let pendingGc = null; /* while an Undo is on offer, nothing is really thrown away */
+function flushGc() { if (pendingGc) { clearTimeout(pendingGc); pendingGc = null; } gc(); }
+function gc() {
+  if (pendingGc) return;
+  const used = usedSet();
   const dead = Object.keys(M).filter(id => !used.has(id));
   dead.forEach(id => { URL.revokeObjectURL(M[id].url); if (M[id].poster) URL.revokeObjectURL(M[id].poster); delete M[id]; });
   if (dead.length && persist) IDB.delMedia(dead).catch(() => { });
+}
+/* change something, show a toast with Undo; only the named parts of the state are put back */
+function withUndo(msg, keys, mutate, anim) {
+  flushGc();
+  const snap = JSON.stringify(keys.reduce((o, k) => (o[k] = S[k], o), {}));
+  pendingGc = setTimeout(() => { pendingGc = null; gc(); }, 7000);
+  mutate(); upd(anim);
+  toast(msg, 7000, { label: 'Undo', fn: () => { clearTimeout(pendingGc); pendingGc = null; Object.assign(S, JSON.parse(snap)); UI.fsel.clear(); UI.fselMode = false; upd(true); } });
 }
 function pickFiles(accept) {
   return new Promise(res => {
@@ -779,9 +865,37 @@ function pickFiles(accept) {
     document.body.append(inp); inp.click();
   });
 }
+/* pictures fade in when they arrive instead of popping in */
+function fadeIn(el) {
+  el.classList.add('ld'); const on = () => el.classList.add('on');
+  el.addEventListener('load', on, { once: true }); el.addEventListener('error', on, { once: true }); if (el.complete && el.naturalWidth) on(); setTimeout(on, 2500);
+}
+function animateNums(root) {
+  root.querySelectorAll('[data-to]').forEach(el => {
+    const to = parseFloat(el.dataset.to); if (!isFinite(to) || reduced()) return; const t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toFixed(1); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = '0.0'; requestAnimationFrame(step);
+  });
+}
+const THUMB_MIN = 200 * 1024; /* images bigger than this get a small saved thumbnail for grids */
+function lazyLoad(el) {
+  const mid = el.dataset.pmid, m = M[mid]; if (!m) return;
+  const fit = el.closest('.fit'), bg = u => fit && fit.style.setProperty('--bgimg', `url("${u}")`);
+  if (el.tagName === 'IMG') {
+    const src = m.poster || (m.kind === 'image' && !m.noPoster && m.size > THUMB_MIN ? null : m.url);
+    if (src) { fadeIn(el); el.src = src; bg(src); } else needPoster(mid);
+  } else { el.preload = 'metadata'; el.src = m.url + '#t=0.1'; needPoster(mid); }
+}
+const lazyIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lazyIO.unobserve(e.target); lazyLoad(e.target); } }), { rootMargin: '500px' }) : null;
 function mediaEl(mid, o = {}) {
   const m = M[mid];
   if (!m) return h('div', { class: 'missing' }, 'Missing');
+  if (o.thumb && !m.remote) { /* grids only load what you can see (or are about to) */
+    const el = m.kind === 'video' && !m.poster ? h('video', { playsinline: true, preload: 'none', class: o.cls, 'data-pmid': mid }) : h('img', { class: o.cls, decoding: 'async', draggable: 'false', alt: '', 'data-pmid': mid });
+    if (el.tagName === 'VIDEO') { el.muted = true; el.defaultMuted = true; }
+    lazyIO ? lazyIO.observe(el) : lazyLoad(el);
+    return el;
+  }
   if (m.kind === 'video') {
     if (o.thumb && m.poster) return h('img', { src: m.poster, class: o.cls, draggable: 'false', alt: '' });
     if (o.thumb) needPoster(mid);
@@ -799,12 +913,27 @@ const posterQ = [], posterBusy = new Set(); let posterRun = false;
 function needPoster(mid) { const m = M[mid]; if (!m || m.poster || m.noPoster || posterBusy.has(mid)) return; posterBusy.add(mid); posterQ.push(mid); if (!posterRun) runPosters(); }
 async function runPosters() {
   posterRun = true;
-  while (posterQ.length) { const mid = posterQ.shift(); try { await makePoster(mid); } catch (e) { if (M[mid]) M[mid].noPoster = true; } posterBusy.delete(mid); }
+  while (posterQ.length) { const mid = posterQ.shift(); if (!document.querySelector(`[data-pmid="${mid}"]`)) { posterBusy.delete(mid); continue; } /* scrolled away before its turn */ try { await makePoster(mid); } catch (e) { if (M[mid]) { M[mid].noPoster = true; applyThumb(mid); } } posterBusy.delete(mid); }
   posterRun = false;
 }
 const once = (el, ev, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('timeout')), ms); el.addEventListener(ev, () => { clearTimeout(t); ok(); }, { once: true }); });
+function applyThumb(mid) {
+  const m = M[mid]; if (!m) return; const src = m.poster || m.url;
+  document.querySelectorAll(`img[data-pmid="${mid}"]`).forEach(el => { if (!el.getAttribute('src')) { fadeIn(el); el.src = src; const f = el.closest('.fit'); f && f.style.setProperty('--bgimg', `url("${src}")`); } });
+}
+async function makeImageThumb(mid) {
+  const m = M[mid]; if (!m) return;
+  const bmp = await createImageBitmap(await (await fetch(m.url)).blob());
+  const sc = Math.min(1, 420 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * sc)); c.height = Math.max(1, Math.round(bmp.height * sc));
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+  const pb = await new Promise(r => c.toBlob(r, 'image/jpeg', .8)); if (!pb) throw new Error('blob');
+  if (!M[mid]) return;
+  M[mid].poster = URL.createObjectURL(pb); if (persist) IDB.putPoster(mid, pb).catch(() => { });
+  applyThumb(mid);
+}
 async function makePoster(mid) {
-  const m = M[mid]; if (!m || m.kind !== 'video') return;
+  const m = M[mid]; if (!m) return;
+  if (m.kind === 'image') return makeImageThumb(mid);
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto';
   v.style.cssText = 'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
   if (m.remote) v.crossOrigin = 'anonymous';
@@ -830,7 +959,7 @@ async function makePoster(mid) {
 }
 function fitEl(mid, o = {}) {
   const m = M[mid], box = h('div', { class: 'fit' });
-  if (m && (m.kind === 'image' || m.poster)) box.style.setProperty('--bgimg', `url("${m.kind === 'image' ? m.url : m.poster}")`);
+  if (m && !(o.thumb && !m.remote) && (m.kind === 'image' || m.poster)) box.style.setProperty('--bgimg', `url("${m.kind === 'image' ? m.url : m.poster}")`);
   const el = mediaEl(mid, o); box.append(el);
   if (m && m.remote && el.tagName === 'IMG') el.addEventListener('error', () => { el.remove(); box.append(h('div', { class: 'missing', style: 'position:relative;flex-direction:column;gap:4px;text-align:center;padding:8px' }, icon('image', 22), 'Picture blocked by its site')); }, { once: true });
   return box;
@@ -848,9 +977,9 @@ function layer(kind, build) {
   return api;
 }
 function sheet(build) { return layer('sheet', (el, api) => { const p = h('div', { class: 'panel' }), ap = p.append.bind(p); p.append = (...k) => ap(...k.flat().filter(x => x != null && x !== false)); el.append(p); build(p, api); }); }
-function toast(msg, ms = 2300) {
+function toast(msg, ms = 2300, action) {
   document.querySelectorAll('.toast').forEach(t => t.remove());
-  const t = h('div', { class: 'toast' }, msg); document.body.append(t);
+  const t = h('div', { class: 'toast' }, h('span', null, msg), action && h('button', { class: 'tact', onclick: () => { t.remove(); action.fn(); } }, action.label)); document.body.append(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, ms);
 }
 function ask({ title, value = '', placeholder = '', ok = 'Save', hint, extra }) {
@@ -910,7 +1039,35 @@ function openViewer({ get, start = 0, actions = () => [], caption }) {
 }
 
 /* ============ tournament logic ============ */
+/* double elimination: two losses and you're out; later exit = better place */
+function deStandings(players, matches, picks) {
+  const win = {}, loss = {}, out = {}; players.forEach(p => { win[p.id] = 0; loss[p.id] = 0; });
+  const n = Math.min(matches.length, picks.length);
+  for (let i = 0; i < n; i++) { const w = picks[i]; if (!w) continue; const m = matches[i], l = w === m.a ? m.b : m.a; win[w]++; if (++loss[l] >= 2) out[l] = { g: m.g, i }; }
+  const idx = {}; players.forEach((p, i) => idx[p.id] = i);
+  const rows = players.map(p => ({ p, pts: win[p.id], tbw: 0, mini: 0, lbl: `${win[p.id]}-${loss[p.id]}`, loss: loss[p.id], out: out[p.id] }));
+  rows.sort((a, b) => (a.out ? 1 : 0) - (b.out ? 1 : 0) || (a.out ? (b.out.g - a.out.g || b.pts - a.pts || b.out.i - a.out.i) : (a.loss - b.loss || b.pts - a.pts)) || idx[a.p.id] - idx[b.p.id]);
+  return rows;
+}
+function deNext(t) {
+  const n = t.picks.length, loss = {}, played = {}, met = new Set(); t.players.forEach(p => { loss[p.id] = 0; played[p.id] = 0; });
+  t.matches.slice(0, n).forEach((m, i) => { const w = t.picks[i]; if (!w) return; loss[w === m.a ? m.b : m.a]++; played[m.a]++; played[m.b]++; met.add(m.a + '|' + m.b); met.add(m.b + '|' + m.a); });
+  const alive = t.players.filter(p => loss[p.id] < 2).map(p => p.id); if (alive.length < 2) return [];
+  const W = alive.filter(id => loss[id] === 0), L = alive.filter(id => loss[id] === 1), g = t.matches.length ? t.matches[t.matches.length - 1].g + 1 : 0;
+  const P = id => t.players.find(p => p.id === id);
+  const mk = (a, b, br) => { const r = Math.floor(Math.random() * Math.min(P(a).media.length, P(b).media.length)); return Math.random() < .5 ? { r, g, a, b, de: true, br } : { r, g, a: b, b: a, de: true, br }; };
+  if (W.length === 0 && L.length === 2) return [mk(L[0], L[1], 'F2')];
+  if (W.length <= 1 && L.length <= 1) return [mk(W[0], L[0], 'F')];
+  const out = [], pair = (pool, br) => {
+    pool = pool.slice();
+    if (pool.length % 2) { let k = 0; pool.forEach((id, i) => { if (played[id] <= played[pool[k]]) k = i; }); pool.splice(k, 1); } /* the one who has played least sits out */
+    while (pool.length > 1) { const a = pool.shift(); let j = pool.findIndex(b => !met.has(a + '|' + b)); if (j < 0) j = 0; out.push(mk(a, pool.splice(j, 1)[0], br)); }
+  };
+  pair(W, 'W'); pair(L, 'L');
+  return out;
+}
 function standings(players, matches, picks) {
+  if (matches.length && matches[0].de) return deStandings(players, matches, picks);
   const pts = {}, h2h = {}, tbw = {};
   players.forEach(p => { pts[p.id] = 0; h2h[p.id] = {}; tbw[p.id] = 0; });
   const n = Math.min(matches.length, picks.length);
@@ -937,12 +1094,62 @@ function makeMatches(ids, rounds) {
   for (let r = 0; r < rounds; r++) for (const [a, b] of sched) out.push(Math.random() < .5 ? { r, a, b } : { r, a: b, b: a });
   return out;
 }
+/* ---- ratings (0-10): every battle ever played counts, and it matters WHO you beat or lost to ---- */
+let RC = null;
+function ratings() {
+  const sig = S.saved.map(r => r.id).join(',') + '|' + S.tours.map(t => t.id + ':' + t.picks.length + ':' + t.players.length).join(',');
+  if (RC && RC.sig === sig) return RC;
+  const info = {}, games = [];
+  const reg = (p, fresh) => { const k = keyOf(p), I = info[k] || (info[k] = { key: k, name: p.name, prev: '', media: p.media, icon: 0, w: 0, l: 0, tours: 0, best: null, h2h: {} }); if (fresh) { I.name = p.name; I.prev = p.prev || ''; I.media = p.media; I.icon = p.icon || 0; } return k; };
+  const add = (players, matches, picks, fresh) => {
+    const kk = {}; players.forEach(p => kk[p.id] = reg(p, fresh));
+    const n = Math.min(matches.length, picks.length);
+    for (let i = 0; i < n; i++) {
+      const w = picks[i]; if (!w) continue; const m = matches[i], l = w === m.a ? m.b : m.a; if (!kk[w] || !kk[l]) continue;
+      games.push([kk[w], kk[l]]); const A = info[kk[w]], B = info[kk[l]]; A.w++; B.l++;
+      (A.h2h[kk[l]] = A.h2h[kk[l]] || { w: 0, l: 0 }).w++; (B.h2h[kk[w]] = B.h2h[kk[w]] || { w: 0, l: 0 }).l++;
+    }
+    return kk;
+  };
+  S.saved.slice().reverse().forEach(r => {
+    const kk = add(r.snap, r.matches, r.picks, false); new Set(Object.values(kk)).forEach(k => info[k].tours++);
+    r.results.forEach(x => { const k = kk[x.pid]; if (k && (info[k].best == null || x.rank < info[k].best)) info[k].best = x.rank; });
+    r.players.forEach(p => reg(p, true));
+  });
+  S.tours.forEach(t => { const kk = add(t.players, t.matches, t.picks, true); if (t.picks.length) new Set(Object.values(kk)).forEach(k => info[k].tours++); });
+  /* Bradley-Terry strengths, with one imaginary win and loss against an average opponent so a perfect record can never reach 10 */
+  const keys = Object.keys(info), ix = {}; keys.forEach((k, i) => ix[k] = i);
+  const W = keys.map(() => 0), nb = keys.map(() => ({}));
+  games.forEach(([w, l]) => { const a = ix[w], b = ix[l]; W[a]++; nb[a][b] = (nb[a][b] || 0) + 1; nb[b][a] = (nb[b][a] || 0) + 1; });
+  let st = keys.map(() => 1);
+  for (let it = 0; it < 80; it++) st = st.map((si, i) => { let den = 2 / (si + 1); for (const j in nb[i]) den += nb[i][j] / (si + st[j]); return (W[i] + 1) / den; });
+  const str = {};
+  keys.forEach((k, i) => { const I = info[k]; I.s = st[i]; I.n = I.w + I.l; I.rating = 10 / (1 + Math.exp(-Math.log(st[i]) / 1.4)); str[k] = st[i]; });
+  return RC = { sig, info, s: str };
+}
+const winChance = (ka, kb) => { const R = ratings(), a = R.s[ka] || 1, b = R.s[kb] || 1; return a / (a + b); };
+const rateTxt = k => { const I = ratings().info[k]; return I && I.n ? I.rating.toFixed(1) : '—'; };
+/* chance of finishing 1st: play the rest of the tournament thousands of... well, a hundred times */
+function titleOdds(d) {
+  if (d.players.length > 40) return null;
+  const key = d.id + ':' + d.picks.length + ':' + d.matches.length; if (UI.odds && UI.odds.k === key) return UI.odds.v;
+  const N = 100, win = {}; d.players.forEach(p => win[p.id] = 0);
+  const kk = {}; d.players.forEach(p => kk[p.id] = keyOf(p));
+  for (let n = 0; n < N; n++) {
+    const t = { players: d.players, mode: d.mode, plan: d.plan, byes: { ...(d.byes || {}) }, matches: d.matches.slice(), picks: d.picks.slice() };
+    let guard = 0;
+    while (t.picks.length < t.matches.length && guard++ < 4000) { const m = t.matches[t.picks.length]; t.picks.push(Math.random() < winChance(kk[m.a], kk[m.b]) ? m.a : m.b); topUp(t); }
+    win[standings(t.players, t.matches, t.picks)[0].p.id]++;
+  }
+  const v = {}; d.players.forEach(p => v[p.id] = Math.round(100 * win[p.id] / N)); UI.odds = { k: key, v }; return v;
+}
 const minRounds = d => d.players.length ? Math.min(...d.players.map(p => p.media.length)) : 0;
 /* ---- Swiss (quick) mode: players meet others on similar points; far fewer battles ---- */
 const swissK = n => Math.max(1, Math.min(n - 1, Math.ceil(Math.log2(n))));
 const rrCount = (n, R) => R * n * (n - 1) / 2;
 const swissCount = (n, R) => R * swissK(n) * Math.floor(n / 2);
 function mainTotal(t) {
+  if (t.mode === 'de') return Math.max(2 * t.players.length - 2, t.matches.length);
   if (t.mode === 'swiss' && t.plan) return t.plan.R * t.plan.K * Math.floor(t.players.length / 2);
   return t.matches.filter(m => !m.tb).length || rrCount(t.players.length, minRounds(t));
 }
@@ -975,17 +1182,20 @@ function swissRound(t, g) {
 function buildMatches(t) {
   t.picks = []; t.byes = {}; t.celebrated = false;
   const R = minRounds(t), n = t.players.length;
-  if (t.mode === 'swiss') { t.plan = { R, K: swissK(n) }; t.matches = []; t.matches = swissRound(t, 0); }
+  if (t.mode === 'de') { t.matches = []; t.matches = deNext(t); }
+  else if (t.mode === 'swiss') { t.plan = { R, K: swissK(n) }; t.matches = []; t.matches = swissRound(t, 0); }
   else t.matches = makeMatches(t.players.map(p => p.id), R);
 }
 /* after each pick: make the next Swiss round when one finishes */
 function topUp(t) {
+  if (t.mode === 'de') { if (t.picks.length === t.matches.length) t.matches.push(...deNext(t)); return; }
   if (t.mode !== 'swiss' || !t.plan || t.matches.some(m => m.tb)) return;
   const main = t.matches.filter(m => !m.tb);
   if (t.picks.length === main.length && main.length < mainTotal(t)) t.matches.push(...swissRound(t, main[main.length - 1].g + 1));
 }
 /* tied characters (same points, tie-break not settled) that haven't battled in a tie-break yet */
 function tiePairs(t) {
+  if (t.mode === 'de') return { groups: [], pairs: [] };
   const st = standings(t.players, t.matches, t.picks), done = new Set(t.matches.filter(m => m.tb).flatMap(m => [m.a + '|' + m.b, m.b + '|' + m.a]));
   const groups = []; let cur = [];
   st.forEach((r, i) => { if (cur.length && (cur[0].pts !== r.pts || cur[0].tbw !== r.tbw)) { if (cur.length > 1) groups.push(cur); cur = []; } cur.push(r); });
@@ -1001,11 +1211,11 @@ function startTieBreak(t) {
 }
 function finalize(d) {
   const st = standings(d.players, d.matches, d.picks), n = st.length;
-  const results = st.map((r, i) => ({ pid: r.p.id, rank: i, label: rankLabel(i), tier: tierName(i), pts: r.pts, oldName: r.p.name, media: r.p.media.slice(), icon: r.p.icon || 0 }));
-  const players = st.map((r, i) => ({ id: uid(), name: rankLabel(i), prev: r.p.name, prev2: r.p.prev || '', media: r.p.media.slice(), icon: r.p.icon || 0, src: r.p.src || null, srcName: rankLabel(i) }));
+  const results = st.map((r, i) => ({ pid: r.p.id, rank: i, label: rankLabel(i), tier: tierName(i), pts: r.pts, lbl: r.lbl, oldName: r.p.name, media: r.p.media.slice(), icon: r.p.icon || 0 }));
+  const players = st.map((r, i) => ({ id: uid(), name: rankLabel(i), prev: r.p.name, prev2: r.p.prev || '', media: r.p.media.slice(), icon: r.p.icon || 0, key: keyOf(r.p), src: r.p.src || null, srcName: rankLabel(i) }));
   return { results, players };
 }
-const cloneP = p => ({ id: uid(), name: p.name, prev: p.prev || '', prev2: p.prev2 || '', media: p.media.slice(), icon: p.icon || 0, src: p.src || null, srcName: p.src ? p.name : undefined });
+const cloneP = p => ({ id: uid(), key: keyOf(p), name: p.name, prev: p.prev || '', prev2: p.prev2 || '', media: p.media.slice(), icon: p.icon || 0, src: p.src || null, srcName: p.src ? p.name : undefined });
 function openTour(id, anim = true) { S.cur = id; S.tab = 'tourney'; UI.fselMode = false; UI.nameMode = null; upd(anim); }
 function spawnTour(players, name) {
   const t = newTour(name); t.players = players; S.tours.unshift(t); openTour(t.id); return true;
@@ -1052,8 +1262,24 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.10.7';
+const VERSION = '1.0.1';
 const CHANGELOG = [
+  { v: '1.0.1', title: 'Smoother everywhere', items: [
+    'Pictures fade in instead of popping, with a soft shimmer while thumbnails load',
+    'Battles: the next pictures are loaded ahead, cards slide in without the heavy blur, the chance bar and ratings animate',
+    'Long folders scroll lighter (off-screen tiles are skipped), taps respond faster',
+    'Results get a sheen on the winner, stats rows glide in'] },
+  { v: '1.0', title: 'The big update', items: [
+    'Double elimination: lose twice and you’re out, with a winners bracket, losers bracket and grand final',
+    'Win chances: every battle shows each side’s chance to win, and the live leaderboard shows each character’s chance to win it all',
+    'Ratings 0 to 10 (with decimals) built from every battle: who you beat and who beat you matters, and 10.0 is almost impossible. Tap Ratings & stats on Home',
+    'Fast battle: big tap zones, swipe left or right to pick. Choose it per tournament when you start (or switch in the ••• menu)',
+    'Undo for deletes and moves: a toast with an Undo button',
+    'Big libraries load faster: thumbnails appear as you scroll, big photos get small saved thumbnails, and the grid loads in pages',
+    'Files ☰ → Storage & clean-up shows what’s using space'] },
+  { v: '0.11', title: 'PDF viewer', items: [
+    'Tap a picture in a PDF to see it full screen, then just scroll up or down to move through the rest of the PDF',
+    'Videos in a PDF have an Open button for the same'] },
   { v: '0.10.7', title: 'Paste images is back', items: [
     'Image extractor removed; Files → ☰ → Paste images is back'] },
   { v: '0.10.6', title: 'Safari shortcut', items: [
@@ -1129,6 +1355,43 @@ const CHANGELOG = [
     'Tournament tab shows the one you have open',
     'Battle images fit every shape — tall, wide or square'] }
 ];
+function openStats() {
+  const R = ratings();
+  layer('full', (el, api) => {
+    const list = Object.values(R.info).filter(x => x.n > 0).sort((a, b) => b.rating - a.rating || b.n - a.n);
+    const body = h('div', { class: 'fbody' }, h('div', { class: 'hint', style: 'margin-bottom:12px' }, 'Ratings go from 0 to 10. They come from every battle you have played: beating strong characters counts for a lot, losing to weak ones hurts, and 10.0 is almost impossible.'));
+    if (!list.length) body.append(h('div', { class: 'empty' }, icon('trophy', 40), h('b', null, 'No battles yet'), h('div', null, 'Play a tournament and the ratings appear here.')));
+    list.forEach((x, i) => body.append(h('button', { class: 'rrow srow', style: `--i:${Math.min(i, 12)}`, onclick: () => statDetail(x.key) },
+      h('div', { class: 'rank' }, String(i + 1)), h('div', { class: 'rth' }, x.media.length ? mediaEl(x.media[Math.min(x.icon || 0, x.media.length - 1)], { thumb: true }) : null),
+      h('div', { class: 'grow', style: 'min-width:0;text-align:left' }, h('div', { class: 'rlabel', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, x.name), h('div', { class: 'rsub' }, `${x.w}-${x.l} • ${Math.round(100 * x.w / x.n)}% wins`)),
+      h('div', { class: 'rbig' }, h('b', { 'data-to': x.rating.toFixed(1) }, x.rating.toFixed(1)), starsEl(x.rating)))));
+    el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), h('h2', null, 'Ratings & stats')), body); animateNums(el);
+  });
+}
+function statDetail(key) {
+  const R = ratings(), x = R.info[key]; if (!x) return;
+  layer('full', (el, api) => {
+    const opp = Object.entries(x.h2h).map(([k, v]) => ({ k, v, I: R.info[k] })).filter(o => o.I).sort((a, b) => b.I.rating - a.I.rating);
+    const bestWin = opp.filter(o => o.v.w).sort((a, b) => b.I.rating - a.I.rating)[0], worstLoss = opp.filter(o => o.v.l).sort((a, b) => a.I.rating - b.I.rating)[0];
+    const fact = (l, v) => h('div', { class: 'stat' }, h('b', null, v), h('span', null, l));
+    el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), h('h2', null, x.name)),
+      h('div', { class: 'fbody' },
+        h('div', { class: 'card', style: 'text-align:center;margin-top:0' }, h('div', { class: 'bigrate', 'data-to': x.n ? x.rating.toFixed(1) : null }, x.n ? x.rating.toFixed(1) : '—'), starsEl(x.n ? x.rating : 0), x.prev ? h('div', { class: 'rsub' }, `Was: ${x.prev}`) : null),
+        h('div', { class: 'stats', style: 'margin-top:12px' }, fact('wins', x.w), fact('losses', x.l), fact('win rate', x.n ? Math.round(100 * x.w / x.n) + '%' : '—')),
+        h('div', { class: 'stats', style: 'margin-top:8px' }, fact('tournaments', x.tours), fact('best place', x.best != null ? rankLabel(x.best) : '—')),
+        bestWin ? h('div', { class: 'rsub', style: 'margin-top:12px' }, `Best win: ${bestWin.I.name} (★ ${bestWin.I.rating.toFixed(1)})`) : null,
+        worstLoss ? h('div', { class: 'rsub' }, `Worst loss: ${worstLoss.I.name} (★ ${worstLoss.I.rating.toFixed(1)})`) : null,
+        opp.length ? h('div', { class: 'sec', style: 'margin-top:16px' }, 'Head to head') : null,
+        ...opp.map(o => h('div', { class: 'rrow' }, h('div', { class: 'rth' }, o.I.media.length ? mediaEl(o.I.media[Math.min(o.I.icon || 0, o.I.media.length - 1)], { thumb: true }) : null),
+          h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 'rlabel', style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap' }, o.I.name), h('div', { class: 'rsub' }, `★ ${o.I.rating.toFixed(1)}`)),
+          h('div', { class: 'h2h ' + (o.v.w > o.v.l ? 'good' : o.v.w < o.v.l ? 'bad' : '') }, `${o.v.w}-${o.v.l}`)))));
+    animateNums(el);
+  });
+}
+function statsCard() {
+  if (!Object.values(ratings().info).some(x => x.n > 0)) return null;
+  return h('button', { class: 'card ghead', style: 'margin-top:12px', onclick: openStats }, icon('list', 24), h('span', { class: 'gname' }, 'Ratings & stats'), h('span', { class: 'gchev', style: 'transform:rotate(-90deg)' }, icon('down', 22)));
+}
 function whatsNewCard() {
   const cur = CHANGELOG[0], fresh = S.seen !== VERSION;
   if (!fresh) return h('button', { class: 'card ghead wn-mini rise', onclick: openChangelog }, icon('sparkle', 22), h('span', { class: 'gname' }, 'What’s new'), h('span', { class: 'gcount' }, 'v' + VERSION), h('span', { class: 'gchev', style: 'transform:rotate(-90deg)' }, icon('down', 22)));
@@ -1178,7 +1441,7 @@ function tourCard(t) {
       h('div', { class: 'grow' }, h('div', { class: 'sname' }, t.name),
         h('div', { class: 'tags' }, h('span', { class: 'tag' + (t.stage === 'results' ? ' ok' : '') }, label), h('span', { class: 'tag mutt' }, ago(t.updatedAt)),
           h('button', { class: 'tag mutt btnTag', onclick: e => { e.stopPropagation(); pickCategory(t); } }, icon('folder', 14), t.cat))),
-      h('button', { class: 'ibtn dngi', onclick: async e => { e.stopPropagation(); if (await confirmBox({ title: `Delete “${t.name}”?`, text: 'Its characters, battles and results are removed.' })) { await removeTour(t.id); upd(); } }, 'aria-label': 'Delete tournament' }, icon('trash', 20))),
+      h('button', { class: 'ibtn dngi', onclick: async e => { e.stopPropagation(); if (await confirmBox({ title: `Delete “${t.name}”?`, text: 'Its characters, battles and results are removed.' })) { withUndo(`Deleted “${t.name}”`, ['tours', 'cur', 'tab'], () => { S.tours = S.tours.filter(x => x.id !== t.id); if (S.cur === t.id) S.cur = null; }); } }, 'aria-label': 'Delete tournament' }, icon('trash', 20))),
     h('div', { class: 'row sbottom' }, ringEl(st.p),
       h('div', { class: 'avs' }, t.players.slice(0, 5).map(p => h('div', { class: 'avc' }, p.media.length ? mediaEl(p.media[Math.min(p.icon || 0, p.media.length - 1)], { thumb: true }) : null)), t.players.length > 5 && h('div', { class: 'avc more' }, '+' + (t.players.length - 5))),
       h('div', { class: 'srt' }, `${st.n} player${st.n === 1 ? '' : 's'}`, h('br'), `${st.done}/${st.total || 0}`)),
@@ -1195,7 +1458,7 @@ function homeView() {
   if (paused) { const st = tourStats(paused); wrap.append(h('button', { class: 'card resume rise', onclick: () => openTour(paused.id) }, ringEl(st.p),
     h('div', { class: 'grow', style: 'min-width:0;text-align:left' }, h('div', { class: 'eyebrow', style: 'margin:0' }, icon('pause', 14), 'Paused battle'), h('div', { class: 'sname' }, paused.name), h('div', { class: 'rsub' }, `Match ${Math.min(st.done + 1, st.total)} of ${st.total} • ${ago(paused.updatedAt)}`)),
     h('span', { class: 'rplay' }, icon('play', 22)))); }
-  wrap.append(whatsNewCard());
+  wrap.append(whatsNewCard(), statsCard());
   if (!tours.length) wrap.append(h('div', { class: 'empty' }, icon('sword', 40), h('b', null, 'No tournaments yet'), h('div', null, 'Start one, add your characters and their images or videos, then pick the winners.'),
     h('div', { class: 'btns', style: 'width:100%;max-width:340px' }, h('button', { class: 'btn pri', onclick: newTournament }, icon('plus', 18), 'New tournament'))));
   else {
@@ -1230,7 +1493,7 @@ function tourneyView() {
   const sub = h('ol', { class: 'steps', style: `--p:${cur / 2}` }, ['Set up', 'Battle', 'Results'].map((t, i) => h('li', { class: i < cur ? 'done' : i === cur ? 'on' : '' }, h('span', null, i < cur ? icon('check', 14) : String(i + 1)), h('span', null, t))));
   const rn = h('button', { class: 'ibtn fill', onclick: async () => { const v = await ask({ title: 'Rename tournament', value: d.name }); if (v) { d.name = v; upd(); } }, 'aria-label': 'Rename tournament' }, icon('edit', 20));
   const battle = d.stage === 'battle';
-  const view = h('div', { class: 'view' + (battle ? ' compact' : '') }, topbar(d.name, battle ? null : sub, toolbar, battle ? null : ['sword', 'Round robin'], rn), h('div', { class: 'wrap' }, d.stage === 'setup' ? setupBody() : d.stage === 'battle' ? battleBody() : resultsBody()));
+  const view = h('div', { class: 'view' + (battle ? ' compact' : '') }, topbar(d.name, battle ? null : sub, toolbar, battle ? null : ['sword', d.mode === 'de' ? 'Double elimination' : d.mode === 'swiss' ? 'Quick (Swiss)' : 'Round robin'], rn), h('div', { class: 'wrap' }, d.stage === 'setup' ? setupBody() : d.stage === 'battle' ? battleBody() : resultsBody()));
   if (d.stage === 'setup') view.append(startDock());
   return view;
 }
@@ -1238,7 +1501,7 @@ async function removeTour(id) { S.tours = S.tours.filter(t => t.id !== id); if (
 async function onDelete() {
   const d = D(); if (!d) return;
   if (!(await confirmBox({ title: `Delete “${d.name}”?`, text: 'Its characters, battles and results are removed. Saved tournaments and files are not affected.' }))) return;
-  await removeTour(d.id); S.tab = 'home'; upd(true);
+  withUndo(`Deleted “${d.name}”`, ['tours', 'cur', 'tab'], () => { S.tours = S.tours.filter(t => t.id !== d.id); if (S.cur === d.id) S.cur = null; S.tab = 'home'; }, true);
 }
 async function onSave() {
   const d = D();
@@ -1345,12 +1608,22 @@ function startTournament() {
   const bad = d.players.find(p => !p.media.length);
   if (bad) return toast(`${bad.name} needs at least one video/image`);
   const n = d.players.length, R = minRounds(d);
-  const go = mode => { d.mode = mode; buildMatches(d); d.stage = 'battle'; upd(true); };
-  if (n <= 8) return go('rr');
-  chooseSheet('How should they battle?', `${n} characters • ${R} image/video round${R === 1 ? '' : 's'}`, [
-    { value: 'swiss', label: `Quick (Swiss) — ${swissCount(n, R)} battles`, sub: `${swissK(n)} rounds per image: characters face others on similar points`, icon: 'bolt', pri: true },
-    { value: 'rr', label: `Full round robin — ${rrCount(n, R)} battles`, sub: 'Everyone battles everyone', icon: 'sword' }
-  ]).then(v => v && go(v));
+  let mode = n > 8 ? 'swiss' : 'rr', fast = !!d.fast;
+  const opts = [
+    n > 8 && ['swiss', `Quick (Swiss) — ${swissCount(n, R)} battles`, `${swissK(n)} rounds per image: characters face others on similar points`, 'bolt'],
+    ['rr', `Full round robin — ${rrCount(n, R)} battles`, 'Everyone battles everyone', 'sword'],
+    ['de', `Double elimination — about ${2 * n - 2} battles`, 'Lose twice and you’re out. Winners bracket, losers bracket, then a grand final', 'trophy']
+  ].filter(Boolean);
+  sheet((p, api) => {
+    const list = h('div', { style: 'display:flex;flex-direction:column;gap:8px' });
+    const draw = () => list.replaceChildren(...opts.map(([v, l, sub, ic]) => h('button', { class: 'mitem' + (mode === v ? ' mpri' : ''), onclick: () => { mode = v; draw(); } }, icon(mode === v ? 'check' : ic),
+      h('span', { class: 'grow', style: 'min-width:0' }, h('span', { style: 'display:block' }, l), h('span', { class: 'rsub', style: 'display:block' }, sub)))),
+      h('button', { class: 'mitem' + (fast ? ' mpri' : ''), onclick: () => { fast = !fast; draw(); } }, icon('bolt'),
+        h('span', { class: 'grow', style: 'min-width:0' }, h('span', { style: 'display:block' }, `Fast battle: ${fast ? 'On' : 'Off'}`), h('span', { class: 'rsub', style: 'display:block' }, 'Big tap zones. Swipe left or right to pick'))));
+    draw();
+    p.append(h('h2', null, 'How should they battle?'), h('div', { class: 'hint' }, `${n} characters • ${R} image/video round${R === 1 ? '' : 's'}`), list,
+      h('button', { class: 'btn pri block', onclick: () => { api.close(); d.mode = mode; d.fast = fast; buildMatches(d); d.stage = 'battle'; upd(true); } }, icon('play', 18), 'Start tournament'));
+  });
 }
 function pick(wid) {
   const d = D(); if (d.stage !== 'battle') return;
@@ -1364,53 +1637,93 @@ function choose(id) {
   picking = true;
   const cards = [...document.querySelectorAll('.dcard')], w = id === m.a ? 0 : 1;
   cards[w] && cards[w].classList.add('won'); cards[1 - w] && cards[1 - w].classList.add('lost');
-  setTimeout(() => { picking = false; pick(id); }, reduced() ? 0 : 520);
+  setTimeout(() => { picking = false; pick(id); }, reduced() ? 0 : d.fast ? 150 : 520);
 }
 function undo() {
   const d = D(); if (picking || !d.picks.length) return; const was = d.stage; d.picks.pop(); d.stage = 'battle';
   const L = d.picks.length, tb0 = d.matches.findIndex(m => m.tb);
   if (tb0 >= 0 && L < tb0) d.matches = d.matches.slice(0, tb0); /* back into the main battles: drop the tie-break */
-  if (d.mode === 'swiss' && !d.matches.some(m => m.tb) && d.matches.length) { /* the next Swiss round depended on the pick we just undid */
+  if ((d.mode === 'swiss' || d.mode === 'de') && !d.matches.some(m => m.tb) && d.matches.length) { /* the next Swiss round depended on the pick we just undid */
     const lastG = d.matches[d.matches.length - 1].g, start = d.matches.findIndex(m => m.g === lastG);
     if (start > L) d.matches = d.matches.slice(0, start);
   }
   upd(was !== 'battle');
 }
 function pauseBattle() { S.tab = 'home'; upd(true); toast('Paused. Resume any time from Home.'); }
+const BR = { W: 'Winners bracket', L: 'Losers bracket', F: 'Grand final', F2: 'Final reset' };
+function battleMenu() {
+  const d = D();
+  menuSheet('Tournament', [
+    { icon: 'bolt', label: d.fast ? 'Fast battle: turn off' : 'Fast battle: turn on', fn: () => { d.fast = !d.fast; upd(); } },
+    { icon: 'list', label: 'Ratings & stats', fn: () => openStats() },
+    { icon: 'trash', label: 'Delete tournament', danger: true, fn: onDelete }]);
+}
+function preloadNext(d, i) {
+  [d.matches[i + 1]].forEach(m => { if (!m) return; [m.a, m.b].forEach(id => { const P = d.players.find(p => p.id === id), M0 = P && M[P.media[m.r]]; if (M0 && M0.kind === 'image') { const im = new Image(); im.src = M0.url; im.decode && im.decode().catch(() => { }); } }); });
+}
+function battleHead(d, m, i) {
+  setTimeout(() => preloadNext(d, i), 400);
+  const k = d.matches.findIndex(x => x.tb), tot = mainTotal(d);
+  const title = m.tb ? 'Tie-break' : m.de ? BR[m.br] : `Battle ${m.r + 1}/${minRounds(d)}`;
+  const sub = m.tb ? `${i + 1 - k} of ${d.matches.filter(x => x.tb).length} • winner ranks higher` : m.de ? `Match ${i + 1} of about ${tot}` : `Match ${i + 1}/${tot}${d.mode === 'swiss' ? ` · round ${(m.g % d.plan.K) + 1}/${d.plan.K}` : ''}`;
+  const prog = m.tb ? (i - k) / d.matches.filter(x => x.tb).length : Math.min(1, i / tot);
+  return [h('div', { class: 'row bbar' }, h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 'title-3' }, title), h('div', { class: 'rsub' }, sub)),
+    h('button', { class: 'ibtn fill', onclick: pauseBattle, 'aria-label': 'Pause' }, icon('pause', 20)),
+    d.fast ? null : h('button', { class: 'ibtn fill', onclick: () => { S.layout = S.layout === 'side' ? 'stack' : 'side'; upd(); }, 'aria-label': 'Switch layout' }, icon(S.layout === 'side' ? 'rows' : 'columns', 20)),
+    h('button', { class: 'ibtn fill', onclick: () => { UI.sound = !UI.sound; render(false); }, 'aria-label': 'Toggle sound' }, icon(UI.sound ? 'vol' : 'mute', 20)),
+    h('button', { class: 'ibtn fill' + (i ? '' : ' off'), onclick: undo, 'aria-label': 'Undo last pick' }, icon('replay', 20)),
+    h('button', { class: 'ibtn fill', onclick: battleMenu, 'aria-label': 'More' }, icon('dots', 20))),
+    h('div', { class: 'prog' + (m.tb ? ' tb' : '') }, h('i', { style: `transform:scaleX(${prog})` }))];
+}
+function oddsStrip(A, B) {
+  const ka = keyOf(A), kb = keyOf(B), pa = Math.round(100 * winChance(ka, kb));
+  return h('div', { class: 'odds' },
+    h('div', { class: 'orow' }, h('span', null, `★ ${rateTxt(ka)}`), h('b', null, 'Chance to win'), h('span', null, `★ ${rateTxt(kb)}`)),
+    h('div', { class: 'obar' }, h('i', { style: `width:${pa}%` })),
+    h('div', { class: 'orow pc' }, h('span', null, pa + '%'), h('span', null, (100 - pa) + '%')));
+}
+function fastBody(d) {
+  const i = d.picks.length, m = d.matches[i], A = player(m.a), B = player(m.b), pa = Math.round(100 * winChance(keyOf(A), keyOf(B)));
+  const card = (P, pc) => h('div', { class: 'dcard fcard', role: 'button', tabindex: 0, onclick: () => choose(P.id), 'aria-label': 'Pick ' + P.name },
+    h('div', { class: 'dmedia' }, fitEl(P.media[m.r], { autoplay: true, loop: true, sound: UI.sound })),
+    h('div', { class: 'fover' }, h('span', { class: 'dname' }, P.name), h('span', { class: 'chip' }, pc + '%')));
+  const duel = h('div', { class: 'duel side fast' }, card(A, pa), card(B, 100 - pa));
+  let x0 = null, y0 = null;
+  duel.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  duel.addEventListener('touchend', e => {
+    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) { e.preventDefault(); choose(dx < 0 ? A.id : B.id); }
+  });
+  return h('div', null, ...battleHead(d, m, i), duel, h('div', { class: 'rsub fhint' }, '◀ swipe left for the left one · swipe right for the right one ▶  (or just tap)'));
+}
 function battleBody() {
-  const d = D(), i = d.picks.length, m = d.matches[i], A = player(m.a), B = player(m.b);
-  const pts = standings(d.players, d.matches.slice(0, i), d.picks).reduce((o, r) => (o[r.p.id] = r.pts, o), {});
+  const d = D(); if (d.fast) return fastBody(d);
+  const i = d.picks.length, m = d.matches[i], A = player(m.a), B = player(m.b);
+  const rows = standings(d.players, d.matches.slice(0, i), d.picks), pts = rows.reduce((o, r) => (o[r.p.id] = d.mode === 'de' ? r.lbl : pts1(r.pts), o), {});
   const side = P => h('div', { class: 'dcard', role: 'button', tabindex: 0, onclick: () => choose(P.id), onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(P.id); } }, 'aria-label': 'Pick ' + P.name },
     h('div', { class: 'dmedia' }, fitEl(P.media[m.r], { autoplay: true, loop: true, sound: UI.sound })),
     h('div', { class: 'dshade' }),
-    h('div', { class: 'dfoot' }, h('div', { class: 'grow' }, h('span', { class: 'dname' }, P.name), h('span', { class: 'chip' }, pts1(pts[P.id]))), h('div', { class: 'dpick' }, icon('check', 14), 'Pick')));
-  return h('div', null,
-    h('div', { class: 'row bbar' }, h('div', { class: 'grow', style: 'min-width:0' }, h('div', { class: 'title-3' }, m.tb ? 'Tie-break' : `Battle ${m.r + 1}/${minRounds(d)}`), h('div', { class: 'rsub' }, m.tb ? `${i + 1 - d.matches.findIndex(x => x.tb)} of ${d.matches.filter(x => x.tb).length} • winner ranks higher` : `Match ${i + 1}/${mainTotal(d)}${d.mode === 'swiss' ? ` · round ${(m.g % d.plan.K) + 1}/${d.plan.K}` : ''}`)),
-      h('button', { class: 'ibtn fill', onclick: pauseBattle, 'aria-label': 'Pause' }, icon('pause', 20)),
-      h('button', { class: 'ibtn fill', onclick: () => { S.layout = S.layout === 'side' ? 'stack' : 'side'; upd(); }, 'aria-label': 'Switch layout' }, icon(S.layout === 'side' ? 'rows' : 'columns', 20)),
-      h('button', { class: 'ibtn fill', onclick: () => { UI.sound = !UI.sound; render(false); }, 'aria-label': 'Toggle sound' }, icon(UI.sound ? 'vol' : 'mute', 20)),
-      h('button', { class: 'ibtn fill' + (i ? '' : ' off'), onclick: undo, 'aria-label': 'Undo last pick' }, icon('replay', 20)),
-      h('button', { class: 'ibtn fill dngi', onclick: onDelete, 'aria-label': 'Delete tournament' }, icon('trash', 20))),
-    h('div', { class: 'prog' + (m.tb ? ' tb' : '') }, h('i', { style: `transform:scaleX(${m.tb ? (i - d.matches.findIndex(x => x.tb)) / d.matches.filter(x => x.tb).length : i / mainTotal(d)})` })),
+    h('div', { class: 'dfoot' }, h('div', { class: 'grow' }, h('span', { class: 'dname' }, P.name), h('span', { class: 'chip' }, pts[P.id])), h('div', { class: 'dpick' }, icon('check', 14), 'Pick')));
+  return h('div', null, ...battleHead(d, m, i),
     h('div', { class: 'duel' + (S.layout === 'side' ? ' side' : '') }, side(A), side(B), h('div', { class: 'vs' }, 'VS')),
-    liveBoard(d));
+    oddsStrip(A, B), liveBoard(d));
 }
 /* live leaderboard: re-ranks after every pick, rows glide to their new place */
 function liveBoard(d) {
   const ROW = 58, st = standings(d.players, d.matches.slice(0, d.picks.length), d.picks), prev = UI.lastRank || {}, tid = d.id;
-  const board = h('div', { class: 'board live', style: `height:${st.length * ROW}px` });
+  const odds = titleOdds(d), board = h('div', { class: 'board live', style: `height:${st.length * ROW}px` });
   const els = [];
   st.forEach((r, i) => {
     const old = prev.tid === tid && prev[r.p.id] != null ? prev[r.p.id] : i, col = tierColor(tierIdx(i)), up = old - i;
     const e = h('div', { class: 'brow' + (up > 0 ? ' up' : up < 0 ? ' down' : ''), style: `height:${ROW - 8}px;transform:translateY(${old * ROW}px)` },
       h('span', { class: 'rk' }, String(i + 1)), h('div', { class: 'bth' }, thumbOf(r.p)), h('span', { class: 'bname' }, r.p.name),
       up ? h('span', { class: 'mv ' + (up > 0 ? 'u' : 'd') }, (up > 0 ? '▲' : '▼') + Math.abs(up)) : null,
-      h('span', { class: 'chip btier', style: `color:${col}` }, tierName(i)), h('span', { class: 'bpts' }, String(r.pts)));
+      h('span', { class: 'chip btier', style: `color:${col}` }, tierName(i)), odds ? h('span', { class: 'todd' }, odds[r.p.id] + '%') : null, h('span', { class: 'bpts' + (r.lbl != null ? ' sm' : '') }, scoreOf(r)));
     els.push([e, i]); board.append(e);
   });
   requestAnimationFrame(() => requestAnimationFrame(() => els.forEach(([e, i]) => { e.style.transform = `translateY(${i * ROW}px)`; })));
   UI.lastRank = { tid }; st.forEach((r, i) => UI.lastRank[r.p.id] = i);
-  return h('div', { class: 'lbsec' }, h('div', { class: 'lbhead' }, h('div', { class: 'title-3' }, 'Live leaderboard'), h('div', { class: 'rsub' }, `After ${d.picks.length} of ${Math.max(mainTotal(d), d.matches.length)}`)), board);
+  return h('div', { class: 'lbsec' }, h('div', { class: 'lbhead' }, h('div', { class: 'title-3' }, 'Live leaderboard'), h('div', { class: 'rsub' }, `After ${d.picks.length} of ${Math.max(mainTotal(d), d.matches.length)} • % = chance to win it all`)), board);
 }
 function resultsBody() {
   const d = D(), fin = finalize(d), body = h('div', null);
@@ -1424,7 +1737,7 @@ function resultsBody() {
     h('button', { class: 'btn pri', onclick: () => openReplay(d.players, d.matches, d.picks) }, icon('replay', 18), 'Watch replay'),
     h('button', { class: 'btn ghost', onclick: async () => { if (await confirmBox({ title: 'Start over with new names?', text: 'This tournament is not saved yet. Press Save first to keep it.', ok: 'Start over', danger: false })) { d.players = fin.players; d.stage = 'setup'; d.matches = []; d.picks = []; d.celebrated = false; upd(true); } } }, icon('sword', 18), 'Rematch')));
   fin.results.forEach((r, i) => {
-    const p = player(r.pid), col = tierColor(tierIdx(r.rank)), info = `${pts1(r.pts)} • ${p.media.length} ${p.media.length === 1 ? 'video/image' : 'videos/images'}`;
+    const p = player(r.pid), col = tierColor(tierIdx(r.rank)), info = `${r.lbl != null ? r.lbl + ' (W-L)' : pts1(r.pts)} • ${p.media.length} ${p.media.length === 1 ? 'video/image' : 'videos/images'} • ★ ${rateTxt(keyOf(p))}`;
     const edit = h('button', { class: 'ibtn fill', onclick: () => renamePlayer(p), 'aria-label': 'Edit name' }, icon('edit', 20));
     if (i === 0) body.append(h('div', { class: 'rhero rise', style: `--tc:${col}` },
       h('div', { class: 'rhero-media', onclick: () => p.media.length && openResultMedia(p) }, p.media.length ? fitEl(p.media[Math.min(p.icon || 0, p.media.length - 1)], {}) : thumbOf(p)), h('div', { class: 'rhero-shade' }),
@@ -1463,7 +1776,7 @@ function openReplay(players, matches, picks) {
         e.style.transform = `translateY(${i * ROW}px)`;
         e.children[0].textContent = i + 1;
         const tc = e.querySelector('.btier'); tc.textContent = tierName(i); tc.style.color = col;
-        e.querySelector('.bpts').textContent = r.pts;
+        e.querySelector('.bpts').textContent = scoreOf(r);
         if (lastPts[r.p.id] != null && lastPts[r.p.id] !== r.pts && r.pts > lastPts[r.p.id]) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
         lastPts[r.p.id] = r.pts;
       });
@@ -1503,7 +1816,7 @@ function savedView() {
       h('div', { class: 'row' },
         h('button', { class: 'chk', onclick: e => { e.stopPropagation(); on ? sel.delete(r.id) : sel.add(r.id); render(false); }, 'aria-label': 'Select' }, icon('check', 16)),
         h('div', { class: 'grow' }, h('div', { class: 'sname' }, r.name), h('div', { class: 'tags' }, h('span', { class: 'tag' }, 'Results'), h('span', { class: 'tag mutt' }, fmtDate(r.savedAt)))),
-        h('button', { class: 'ibtn dngi', onclick: async e => { e.stopPropagation(); if (await confirmBox({ title: `Delete “${r.name}”?` })) { S.saved = S.saved.filter(x => x !== r); sel.delete(r.id); gc(); upd(); } }, 'aria-label': 'Delete' }, icon('trash', 20))),
+        h('button', { class: 'ibtn dngi', onclick: async e => { e.stopPropagation(); if (await confirmBox({ title: `Delete “${r.name}”?` })) { sel.delete(r.id); withUndo(`Deleted “${r.name}”`, ['saved'], () => { S.saved = S.saved.filter(x => x !== r); }); } }, 'aria-label': 'Delete' }, icon('trash', 20))),
       h('div', { class: 'row sbottom' },
         h('div', { class: 'avs' }, r.results.slice(0, 5).map(x => h('div', { class: 'avc' }, x.media.length ? mediaEl(x.media[Math.min(x.icon, x.media.length - 1)], { thumb: true }) : null)), more > 0 && h('div', { class: 'avc more' }, '+' + more)),
         h('div', { class: 'srt' }, `${r.players.length} players`, h('br'), `${rounds} battle${rounds === 1 ? '' : 's'}`)),
@@ -1512,7 +1825,7 @@ function savedView() {
   if (sel.size) {
     const recs = S.saved.filter(r => sel.has(r.id));
     view.append(h('div', { class: 'dock' }, h('div', null,
-      h('button', { class: 'btn dng', style: 'flex:0 0 auto', onclick: async () => { if (await confirmBox({ title: `Delete ${recs.length} saved tournament${recs.length > 1 ? 's' : ''}?` })) { S.saved = S.saved.filter(r => !sel.has(r.id)); sel.clear(); gc(); upd(); } }, 'aria-label': 'Delete' }, icon('trash', 18)),
+      h('button', { class: 'btn dng', style: 'flex:0 0 auto', onclick: async () => { if (await confirmBox({ title: `Delete ${recs.length} saved tournament${recs.length > 1 ? 's' : ''}?` })) { const ids = new Set(sel); sel.clear(); withUndo(`Deleted ${ids.size} saved`, ['saved'], () => { S.saved = S.saved.filter(r => !ids.has(r.id)); }); } }, 'aria-label': 'Delete' }, icon('trash', 18)),
       recs.length > 1 ? h('button', { class: 'btn pri', onclick: () => combine(recs) }, icon('merge', 18), `Combine ${recs.length}`)
         : h('button', { class: 'btn pri', onclick: () => openSaved(recs[0]) }, icon('trophy', 18), 'Open leaderboard'))));
   }
@@ -1533,11 +1846,11 @@ function openSaved(r) {
         folderMatches(r.results).length ? h('button', { class: 'btn ghost block', style: 'margin-bottom:14px', onclick: () => renameMatching(r.results, draw) }, icon('folder', 18), `Rename ${folderMatches(r.results).length} matching folder${folderMatches(r.results).length === 1 ? '' : 's'} to these ranks`) : null,
         ...r.results.map((x, i) => h('div', { class: 'rrow' + (i === 0 ? ' first' : '') },
           h('div', { class: 'rth', onclick: () => x.media.length && openViewer({ get: () => x.media, caption: k => `${x.label} · ${k + 1}/${x.media.length}` }) }, x.media.length ? mediaEl(x.media[Math.min(x.icon, x.media.length - 1)], { thumb: true }) : null),
-          h('div', { class: 'grow' }, h('div', { class: 'rlabel', style: `color:${tierColor(tierIdx(x.rank))}` }, x.label), h('div', { class: 'rsub' }, `Was: ${x.oldName}`), h('div', { class: 'rsub' }, `${pts1(x.pts)} • ${x.media.length} ${x.media.length === 1 ? 'video/image' : 'videos/images'}`)))));
+          h('div', { class: 'grow' }, h('div', { class: 'rlabel', style: `color:${tierColor(tierIdx(x.rank))}` }, x.label), h('div', { class: 'rsub' }, `Was: ${x.oldName}`), h('div', { class: 'rsub' }, `${x.lbl != null ? x.lbl + ' (W-L)' : pts1(x.pts)} • ${x.media.length} ${x.media.length === 1 ? 'video/image' : 'videos/images'}${(() => { const sp = r.snap.find(q => q.id === x.pid); return sp ? ' • ★ ' + rateTxt(keyOf(sp)) : ''; })()}`)))));
     }
     el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), head,
       h('button', { class: 'ibtn', onclick: async () => { const v = await ask({ title: 'Rename tournament', value: r.name }); if (v) { r.name = v; draw(); upd(); } }, 'aria-label': 'Rename' }, icon('edit', 20)),
-      h('button', { class: 'ibtn', style: 'color:var(--danger)', onclick: async () => { if (await confirmBox({ title: `Delete “${r.name}”?` })) { S.saved = S.saved.filter(x => x !== r); gc(); api.close(); upd(); } }, 'aria-label': 'Delete' }, icon('trash', 20))), body);
+      h('button', { class: 'ibtn', style: 'color:var(--danger)', onclick: async () => { if (await confirmBox({ title: `Delete “${r.name}”?` })) { api.close(); withUndo(`Deleted “${r.name}”`, ['saved'], () => { S.saved = S.saved.filter(x => x !== r); }); } }, 'aria-label': 'Delete' }, icon('trash', 20))), body);
     draw();
   });
 }
@@ -1647,7 +1960,9 @@ function filesView() {
       h('div', { class: 'tbox' }, first && M[first] ? fitEl(first, { thumb: true }) : null, h('div', { class: 'pdfb' }, icon('pdf', 14), 'PDF')),
       h('div', { class: 'tname' }, d.name), h('div', { class: 'tsub' }, n + ' pages'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('pdf', d); } }, icon('dots', 20))), d.id));
   });
-  files.forEach((f, i) => {
+  if (UI.limFolder !== (cur ?? null)) { UI.limFolder = cur ?? null; UI.lim = 120; }
+  const shown = files.slice(0, UI.lim || 120);
+  shown.forEach((f, i) => {
     const on = UI.fsel.has(f.id), named = nm && nm.stack.findIndex(s => s.id === f.id);
     grid.append(attachDrag(h('div', { class: 'tile rise', 'data-k': f.id, style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => fileTap(f, files) },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
@@ -1655,6 +1970,10 @@ function filesView() {
       h('div', { class: 'tbox' }, fitEl(f.mid, { thumb: true }), vbadge(f.mid)),
       h('div', { class: 'tname' }, f.name), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('file', f); } }, icon('dots', 20))), f.id));
   });
+  if (files.length > shown.length) {
+    const more = h('button', { class: 'btn ghost block moreb', onclick: () => { UI.lim += 120; render(false); } }, `Show more (${files.length - shown.length} left)`); wrap.append(more);
+    if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); UI.lim += 120; render(false); } }, { rootMargin: '600px' }); io.observe(more); }
+  }
   if (selMode) {
     const n = UI.fsel.size, one = n === 1 && [...UI.fsel][0];
     view.append(h('div', { class: 'dock' }, h('div', null,
@@ -1670,7 +1989,7 @@ function filesView() {
 /* hold a tile, then drag it onto a folder (move in) or onto the back arrow (move out) */
 function moveItems(ids, target) {
   const isUnder = (a, b) => { for (let x = b; x; x = S.nodes[x] && S.nodes[x].parent) if (x === a) return true; return false; };
-  let n = 0;
+  let n = 0; const snap = JSON.stringify({ files: S.files, nodes: S.nodes, pdfs: S.pdfs });
   for (const id of ids) {
     const it = S.nodes[id] || S.files[id] || S.pdfs[id]; if (!it) continue;
     if (S.nodes[id] && isUnder(id, target)) { toast('A folder can’t go inside itself'); continue; }
@@ -1678,7 +1997,7 @@ function moveItems(ids, target) {
     it.parent = target; it.order = S.seq++; n++;
   }
   UI.fsel.clear(); UI.fselMode = false;
-  if (n) { upd(); toast(`Moved ${n} item${n === 1 ? '' : 's'} ${target ? 'into “' + S.nodes[target].name + '”' : 'out to ' + (S.folder ? 'the folder above' : 'Files')}`); }
+  if (n) { upd(); toast(`Moved ${n} item${n === 1 ? '' : 's'} ${target ? 'into “' + S.nodes[target].name + '”' : 'out to ' + (S.folder ? 'the folder above' : 'Files')}`, 6000, { label: 'Undo', fn: () => { Object.assign(S, JSON.parse(snap)); upd(); } }); }
   else render(false);
 }
 function attachDrag(tile, id) {
@@ -1736,9 +2055,8 @@ function attachDrag(tile, id) {
 /* ••• menu for folders, files and PDFs */
 function itemMenu(kind, it) {
   const del = async () => {
-    if (!(await confirmBox({ title: `Delete “${it.name}”?`, text: kind === 'folder' ? 'Everything inside it is deleted too.' : kind === 'pdf' ? 'The images and videos inside stay in their folders.' : undefined }))) return;
-    if (kind === 'folder') removeNode(it.id); else if (kind === 'pdf') delete S.pdfs[it.id]; else delete S.files[it.id];
-    gc(); upd();
+    if (kind !== 'file' && !(await confirmBox({ title: `Delete “${it.name}”?`, text: kind === 'folder' ? 'Everything inside it is deleted too.' : 'The images and videos inside stay in their folders.' }))) return;
+    withUndo(`Deleted “${it.name}”`, ['files', 'nodes', 'pdfs'], () => { if (kind === 'folder') removeNode(it.id); else if (kind === 'pdf') delete S.pdfs[it.id]; else delete S.files[it.id]; });
   };
   const rename = async () => { const v = await ask({ title: 'Rename', value: it.name }); if (v) { it.name = v; upd(); } };
   const move = async () => { const t = await pickFolder(`Move “${it.name}” to…`, [it.id]); if (t !== undefined) moveItems([it.id], t); };
@@ -1831,15 +2149,15 @@ function fileTap(f, files) {
     actions: (i, v) => { const live = ids.filter(id => S.files[id]), id = live[i], file = S.files[id]; return file ? [
       { label: 'Rename', fn: async () => { const n = await ask({ title: 'Rename', value: file.name }); if (n) { file.name = n; upd(); v.refresh(); } } },
       S.folder && { label: 'Use as folder icon', fn: () => { S.nodes[S.folder].icon = file.mid; upd(); toast('Folder icon updated'); } },
-      { label: 'Delete', danger: true, fn: () => { delete S.files[id]; gc(); upd(); v.refresh(); } }
+      { label: 'Delete', danger: true, fn: () => { withUndo('Deleted “' + file.name + '”', ['files', 'nodes', 'pdfs'], () => { delete S.files[id]; }); v.refresh(); } }
     ].filter(Boolean) : []; }
   });
 }
 async function deleteSelected() {
   const n = UI.fsel.size; if (!n) return;
   if (!(await confirmBox({ title: `Delete ${n} item${n > 1 ? 's' : ''}?`, text: 'Folders are deleted together with everything inside them.' }))) return;
-  UI.fsel.forEach(id => { if (S.files[id]) delete S.files[id]; else if (S.pdfs[id]) delete S.pdfs[id]; else if (S.nodes[id]) removeNode(id); });
-  UI.fsel.clear(); UI.fselMode = false; gc(); upd();
+  const ids = [...UI.fsel]; UI.fsel.clear(); UI.fselMode = false;
+  withUndo(`Deleted ${n} item${n > 1 ? 's' : ''}`, ['files', 'nodes', 'pdfs'], () => ids.forEach(id => { if (S.files[id]) delete S.files[id]; else if (S.pdfs[id]) delete S.pdfs[id]; else if (S.nodes[id]) removeNode(id); }));
 }
 /* ============ paste from other websites ============ */
 const asFiles = blobs => blobs.map((b, i) => b instanceof File && b.name ? b : new File([b], `Pasted image${blobs.length > 1 ? ' ' + (i + 1) : ''}.${(b.type.split('/')[1] || 'png').replace('jpeg', 'jpg').replace('quicktime', 'mov')}`, { type: b.type, lastModified: Date.now() }));
@@ -2048,6 +2366,22 @@ async function addFilesHere() {
   ids.forEach(mid => { const id = uid(); S.files[id] = { id, mid, name: M[mid].name, parent, order: S.seq++ }; });
   upd(); toast(`Added ${ids.length} file${ids.length === 1 ? '' : 's'}`);
 }
+async function storageSheet() {
+  let est = null; try { est = await navigator.storage.estimate(); } catch (e) { }
+  const used = usedSet(); let ni = 0, nv = 0, bi = 0, bv = 0, nu = 0, bu = 0, np = 0;
+  Object.keys(M).forEach(id => { const m = M[id]; if (m.remote) return; const z = m.size || 0; if (m.kind === 'video') { nv++; bv += z; } else { ni++; bi += z; } if (!used.has(id)) { nu++; bu += z; } if (m.poster) np++; });
+  sheet((p, api) => {
+    const line = (a, b) => h('div', { class: 'row', style: 'justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)' }, h('span', { class: 'mut' }, a), h('b', null, b));
+    p.append(h('h2', null, 'Storage'),
+      est ? line('This device (all of Arena)', `${mbTxt(est.usage)} of ${mbTxt(est.quota)}`) : null,
+      line('Images', `${ni} • ${mbTxt(bi)}`), line('Videos', `${nv} • ${mbTxt(bv)}`), line('Saved thumbnails', String(np)),
+      line('Not used anywhere', nu ? `${nu} • ${mbTxt(bu)}` : 'nothing'),
+      h('div', { class: 'btns', style: 'flex-direction:column;margin-top:14px' },
+        h('button', { class: 'btn pri block' + (nu ? '' : ' off'), onclick: () => { if (!nu) return; api.close(); flushGc(); toast(`Cleaned up ${nu} unused file${nu === 1 ? '' : 's'} (${mbTxt(bu)})`); render(false); } }, icon('trash', 18), nu ? `Clean up unused (${mbTxt(bu)})` : 'Nothing to clean up'),
+        h('button', { class: 'btn ghost block', onclick: async () => { api.close(); Object.values(M).forEach(m => { if (m.poster) { URL.revokeObjectURL(m.poster); delete m.poster; } m.noPoster = false; }); try { await IDB.clearPosters(); } catch (e) { } toast('Thumbnails cleared. They are remade as you scroll.'); render(false); } }, icon('image', 18), 'Clear thumbnail cache'),
+        h('button', { class: 'btn ghost block', onclick: () => { api.close(); setTimeout(findDuplicates, 150); } }, icon('copy', 18), 'Find duplicates')));
+  });
+}
 function filesMenu() {
   const cur = S.folder, node = cur && S.nodes[cur];
   menuSheet(node ? node.name : 'Files', [
@@ -2056,10 +2390,11 @@ function filesMenu() {
     { icon: 'upload', label: 'Add images / videos', fn: addFilesHere },
     { icon: 'copy', label: 'Paste images', fn: pasteHere },
     { icon: 'copy', label: 'Find duplicates', fn: findDuplicates },
+    { icon: 'layers', label: 'Storage & clean-up', fn: storageSheet },
     { icon: 'trophy', label: 'Multi add files from tournament', fn: importFromTournament },
     { icon: 'tag', label: 'Multi name', fn: multiNameSheet },
     node && { icon: 'edit', label: 'Edit this folder (name & icon)', fn: () => editFolder(node) },
-    node && { icon: 'trash', label: 'Delete this folder', danger: true, fn: async () => { if (await confirmBox({ title: `Delete “${node.name}”?`, text: 'Everything inside it is deleted too.' })) { S.folder = node.parent ?? null; removeNode(node.id); gc(); upd(true); } } }
+    node && { icon: 'trash', label: 'Delete this folder', danger: true, fn: async () => { if (await confirmBox({ title: `Delete “${node.name}”?`, text: 'Everything inside it is deleted too.' })) withUndo(`Deleted “${node.name}”`, ['files', 'nodes', 'pdfs', 'folder'], () => { S.folder = node.parent ?? null; removeNode(node.id); }, true); } }
   ]);
 }
 /* folder name + icon dialog */
@@ -2146,26 +2481,42 @@ async function makePdf() {
   UI.fsel.clear(); UI.fselMode = false; upd(true); toast(`PDF “${name}” created`);
   setTimeout(() => openPdf(S.pdfs[id]), 450);
 }
+/* full-screen look at one PDF picture; scroll up/down to move through the rest of the PDF */
+function openPdfViewer(list, start) {
+  layer('full', (el, api) => {
+    el.classList.add('viewer');
+    const cnt = h('div', { class: 'grow', style: 'text-align:center;font:500 14px/20px var(--mono);color:var(--tx)' }, `${start + 1} / ${list.length}`);
+    const sc = h('div', { class: 'vscroll' });
+    list.forEach(mid => {
+      const m = M[mid];
+      sc.append(h('div', { class: 'vitem' }, !m ? h('div', { class: 'missing' }, 'Missing file') : m.kind === 'video' ? h('video', { src: m.url, controls: true, playsinline: true, loop: true, preload: 'metadata' }) : h('img', { src: m.url, decoding: 'async', alt: '' })));
+    });
+    let t; sc.addEventListener('scroll', () => { cnt.textContent = `${Math.min(list.length, Math.round(sc.scrollTop / sc.clientHeight) + 1)} / ${list.length}`; }, { passive: true });
+    el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', style: 'color:var(--tx)', onclick: () => api.close(), 'aria-label': 'Close' }, icon('x')), cnt, h('div', { style: 'width:40px' })), sc);
+    requestAnimationFrame(() => { sc.style.scrollSnapType = 'none'; sc.scrollTop = start * sc.clientHeight; requestAnimationFrame(() => { sc.style.scrollSnapType = ''; }); });
+  });
+}
 function openPdf(d) {
   layer('full', (el, api) => {
     const title = h('h2', null, d.name), scroll = h('div', { class: 'fbody pdfbody' });
     const total = d.sections.reduce((a, c) => a + c.mids.length, 0);
-    let k = 0;
+    let k = 0; const all = d.sections.flatMap(c => c.mids);
     scroll.append(h('div', { class: 'pdfcover' }, icon('pdf', 36), h('div', { class: 'title-3' }, d.name), h('div', { class: 'rsub' }, `${total} page${total === 1 ? '' : 's'} • scroll down`)));
     d.sections.forEach(c => {
       scroll.append(h('div', { class: 'pdfsec' }, c.title));
       c.mids.forEach(mid => {
         const m = M[mid]; k++;
+        const at = k - 1;
         const media = !m ? h('div', { class: 'missing' }, 'Missing file')
           : m.kind === 'video' ? h('video', { src: m.url, controls: true, playsinline: true, preload: 'metadata', class: 'pdfmedia' })
           : h('img', { src: m.url, class: 'pdfmedia', decoding: 'async', alt: '' });
-        scroll.append(h('div', { class: 'pdfpage' }, media, h('div', { class: 'pdfno' }, `${k} / ${total}`)));
+        scroll.append(h('div', { class: 'pdfpage', onclick: e => { if (m && m.kind === 'image') openPdfViewer(all, at); } }, media, m && m.kind === 'video' ? h('button', { class: 'ibtn pdfexp', 'aria-label': 'Open', onclick: () => openPdfViewer(all, at) }, icon('next', 18)) : null, h('div', { class: 'pdfno' }, `${k} / ${total}`)));
       });
     });
     const flip = h('button', { class: 'ibtn', 'aria-label': 'Reverse order', onclick: () => { d.sections.reverse(); upd(); api.close(); setTimeout(() => openPdf(d), 220); toast('Order reversed'); } }, icon('replay', 20));
     el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), title, flip,
       h('button', { class: 'ibtn', 'aria-label': 'Rename', onclick: async () => { const v = await ask({ title: 'Rename PDF', value: d.name }); if (v) { d.name = v; title.textContent = v; upd(); } } }, icon('edit', 20)),
-      h('button', { class: 'ibtn', style: 'color:var(--danger)', 'aria-label': 'Delete', onclick: async () => { if (await confirmBox({ title: `Delete “${d.name}”?`, text: 'The images and videos inside stay in their folders.' })) { delete S.pdfs[d.id]; gc(); api.close(); upd(); } } }, icon('trash', 20))), scroll);
+      h('button', { class: 'ibtn', style: 'color:var(--danger)', 'aria-label': 'Delete', onclick: async () => { if (await confirmBox({ title: `Delete “${d.name}”?`, text: 'The images and videos inside stay in their folders.' })) { api.close(); withUndo(`Deleted “${d.name}”`, ['files', 'nodes', 'pdfs'], () => { delete S.pdfs[d.id]; }); } } }, icon('trash', 20))), scroll);
   });
 }
 async function importFromTournament() {
@@ -2270,7 +2621,7 @@ document.addEventListener('scroll', e => {
     if (!st) { try { const raw = localStorage.getItem('arena_state'); if (raw) st = JSON.parse(raw); } catch (e) { } }
     if (st) S = Object.assign(defaultState(), st);
     if (S.draft) { if (S.draft.players && S.draft.players.length) { const t = Object.assign(newTour('Tournament 1'), S.draft); t.name = 'Tournament 1'; S.tours.unshift(t); S.cur = t.id; S.tn = 1; } delete S.draft; }
-    for (const r of await IDB.all()) M[r.id] = r.blob ? { url: URL.createObjectURL(r.blob), kind: r.kind, name: r.name, lm: r.lm || 0 } : { url: r.href, kind: r.kind, name: r.name, lm: r.lm || 0, remote: true };
+    for (const r of await IDB.all()) M[r.id] = r.blob ? { url: URL.createObjectURL(r.blob), kind: r.kind, name: r.name, lm: r.lm || 0, size: r.blob.size || 0 } : { url: r.href, kind: r.kind, name: r.name, lm: r.lm || 0, remote: true };
     Object.keys(M).filter(id => M[id].remote).forEach(upgradeLink);
     try { const ps = await IDB.posters(); for (const id in ps) if (M[id]) M[id].poster = URL.createObjectURL(ps[id]); } catch (e) { }
   } catch (e) { persist = false; }
