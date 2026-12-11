@@ -560,6 +560,16 @@ body.dragging #main{overscroll-behavior:contain}
 .xk.bad{display:none}
 .xc{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:transparent;display:flex;align-items:center;justify-content:center}
 .xk.on .xc{background:var(--acc);color:#0b0b0b}
+
+/* a press on a picture never opens it in Safari */
+.xk,.xk img,.pk,.pk img,.th,.th img,.tbox img,.tbox video,.pdfmedia{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.xk img,.pk img,.tbox img,.th img{pointer-events:none;-webkit-user-drag:none}
+
+/* every picture/video in the app: no iPhone preview menu, no “open image”, no selecting */
+img,video,canvas{-webkit-touch-callout:none!important;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+img{pointer-events:none}
+video{-webkit-touch-callout:none}
+.pdfbody video,.vstage video{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -821,7 +831,9 @@ async function makePoster(mid) {
 function fitEl(mid, o = {}) {
   const m = M[mid], box = h('div', { class: 'fit' });
   if (m && (m.kind === 'image' || m.poster)) box.style.setProperty('--bgimg', `url("${m.kind === 'image' ? m.url : m.poster}")`);
-  box.append(mediaEl(mid, o)); return box;
+  const el = mediaEl(mid, o); box.append(el);
+  if (m && m.remote && el.tagName === 'IMG') el.addEventListener('error', () => { el.remove(); box.append(h('div', { class: 'missing', style: 'position:relative;flex-direction:column;gap:4px;text-align:center;padding:8px' }, icon('image', 22), 'Picture blocked by its site')); }, { once: true });
+  return box;
 }
 const vbadge = mid => M[mid] && M[mid].kind === 'video' ? h('div', { class: 'vb' }, icon('play', 11)) : null;
 const thumbOf = p => p.media.length ? mediaEl(p.media[Math.min(p.icon || 0, p.media.length - 1)], { thumb: true }) : h('div', { class: 'missing' }, icon('image', 20));
@@ -1040,8 +1052,21 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.10';
+const VERSION = '0.10.6';
 const CHANGELOG = [
+  { v: '0.10.6', title: 'Safari shortcut', items: [
+    'For sites that refuse outside readers: a one-tap Safari shortcut that grabs every picture link on the page you’re looking at',
+    'A linked picture its site blocks now says so instead of showing a black tile'] },
+  { v: '0.10.5', title: 'Direct picture links', items: [
+    'The extractor now accepts links straight to a picture (like …/photo.jpeg), and several links at once'] },
+  { v: '0.10.4', title: 'Pictures never open a page', items: [
+    'Holding or tapping any picture or video in the app can no longer open its original web address'] },
+  { v: '0.10.3', title: 'No accidental image pages', items: [
+    'Pressing a picture in the extractor only ticks it — it no longer opens the picture’s website'] },
+  { v: '0.10.2', title: 'Real copies', items: [
+    'Extracted images are now downloaded and saved on your phone, not left as links to the other site'] },
+  { v: '0.10.1', title: 'Extractor finds more', items: [
+    'Image extractor now also digs pictures out of hidden page data and pages built with scripts'] },
   { v: '0.10', title: 'Image extractor', items: [
     'Files → ☰ → Extract images from a link: paste a web page link, pick from every picture on it, add them to the folder',
     'Replaces Paste images'] },
@@ -1846,19 +1871,56 @@ function mediaFromHtml(html, base) {
 function linksFromText(t) { return (t || '').split(/\s+/).filter(u => /^https?:\/\/\S+\.(jpe?g|png|gif|webp|avif|heic|mp4|mov|m4v|webm)(\?\S*)?$/i.test(u)).map(u => ({ url: u, kind: isVid(u) ? 'video' : 'image' })); }
 /* ---- image extractor: type a link, get every picture on that page ---- */
 const PROXIES = [u => u, u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u), u => 'https://corsproxy.io/?url=' + encodeURIComponent(u)];
-async function fetchPage(url) {
+const IMG_RE = /https?:(?:\\?\/){2}(?:[^\s"'<>()\\]|\\\/)+?\.(?:jpe?g|png|webp|gif|avif)(?:\?[^\s"'<>()\\]*)?/gi;
+const isMediaLink = u => /\.(jpe?g|png|webp|gif|avif|heic|mp4|mov|m4v|webm)(\?|#|$)/i.test(u.split('?')[0] + (u.includes('?') ? '?' : ''));
+const JUNK = /favicon|sprite|\/icons?[\/._-]|logo|pixel|spacer|blank|1x1|avatar|emoji|badge|\.svg/i;
+/* every picture link hiding anywhere in the text: meta tags, embedded JSON, CSS, markdown */
+function scanUrls(text, base) {
+  const out = [], seen = new Set();
+  const add = u => { try { u = u.replace(/\\u002F/gi, '/').replace(/\\\//g, '/').replace(/&amp;/g, '&'); if (base && !/^https?:/i.test(u)) u = new URL(u, base).href; } catch (e) { return; } if (seen.has(u) || JUNK.test(u)) return; seen.add(u); out.push({ url: u, kind: 'image' }); };
+  (text.match(IMG_RE) || []).forEach(add);
+  for (const m of text.matchAll(/<meta[^>]+(?:og:image|twitter:image)[^>]*content=["']([^"']+)/gi)) add(m[1]);
+  for (const m of text.matchAll(/url\(["']?([^"')]+)["']?\)/gi)) if (/\.(jpe?g|png|webp|gif|avif)/i.test(m[1])) add(m[1]);
+  return out;
+}
+async function getText(u, ms = 15000) {
+  try { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); const r = await fetch(u, { signal: c.signal }); clearTimeout(t); return r.ok ? await r.text() : null; } catch (e) { return null; }
+}
+/* returns { found, title, how } — plain page first, then readers that run the page's scripts first */
+async function extractFrom(url) {
+  const merge = (...lists) => { const seen = new Set(); return lists.flat().filter(x => !seen.has(x.url) && seen.add(x.url)); };
+  let title = '', got = false;
   for (const px of PROXIES) {
-    try {
-      const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
-      const r = await fetch(px(url), { signal: c.signal }); clearTimeout(t);
-      if (r.ok) { const html = await r.text(); if (/<(img|video|a)\b/i.test(html)) return html; }
-    } catch (e) { }
+    const html = await getText(px(url)); if (!html) continue; got = true;
+    title = title || (new DOMParser().parseFromString(html, 'text/html').title || '').trim();
+    const found = merge(mediaFromHtml(html, url), scanUrls(html, url));
+    if (found.length) return { found, title };
   }
+  const md = await getText('https://r.jina.ai/' + url, 30000); /* renders the page like a browser, answers in markdown */
+  if (md) { got = true; const found = merge(scanUrls(md, url), [...md.matchAll(/!\[[^\]]*\]\((\S+?)(?:\s+"[^"]*")?\)/g)].map(m => ({ url: m[1], kind: 'image' })).filter(x => /^https?:/i.test(x.url) && !JUNK.test(x.url))); if (found.length) return { found, title }; }
+  return { found: [], title, unreachable: !got };
+}
+/* a real copy of a picture: straight from the site, else through the free readers */
+async function fetchBlob(u) {
+  const ways = [u, ...PROXIES.slice(1).map(px => px(u)), 'https://wsrv.nl/?url=' + encodeURIComponent(u)];
+  for (const w of ways) { const b = await blobFromUrl(w, 12000); if (b && b.size > 500) return b; }
   return null;
+}
+/* runs inside the other site's page, in your Safari, with your login: collects every picture link and copies them */
+const BOOKMARKLET = "javascript:(function(){var s={},a=[];function add(u){try{u=new URL(u,location.href).href}catch(e){return}if(/^https?:/.test(u)&&!s[u]){s[u]=1;a.push(u)}}var im=/\\.(jpe?g|png|webp|gif|avif)(\\?|#|$)/i;document.querySelectorAll('img').forEach(function(i){if(i.naturalWidth&&i.naturalWidth<80)return;var l=i.closest('a');if(l&&im.test(l.href)){add(l.href);return}add(i.getAttribute('data-src')||i.getAttribute('data-original')||i.currentSrc||i.src)});document.querySelectorAll('a[href]').forEach(function(l){if(im.test(l.href))add(l.href)});if(!a.length){alert('No pictures found on this page');return}var t=a.join('\\n');function ok(){alert('Copied '+a.length+' picture links. Open Arena, Files, menu, Extract images, paste, Find images.')}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){prompt('Copy these links:',t)})}else{prompt('Copy these links:',t)}})();";
+function shortcutSheet() {
+  sheet((p, api) => p.append(h('h2', null, 'Safari shortcut'),
+    h('div', { class: 'hint' }, 'Some sites refuse to be read from outside. This shortcut runs on the page itself, in your own Safari, so it works wherever you can see the pictures.'),
+    h('ol', { class: 'hint', style: 'padding-left:20px;display:flex;flex-direction:column;gap:6px' },
+      h('li', null, 'Tap Copy shortcut below.'),
+      h('li', null, 'In Safari, open any page, tap Share → Add Bookmark → Save. Then open your bookmarks, tap Edit, tap that bookmark, name it “Grab pictures”, and paste into the address line (replacing it).'),
+      h('li', null, 'Go to the page with the pictures, scroll so they have loaded, open your bookmarks and tap “Grab pictures”.'),
+      h('li', null, 'Come back here, tap in the link box, Paste, then Find images.')),
+    h('button', { class: 'btn pri block', onclick: async () => { try { await navigator.clipboard.writeText(BOOKMARKLET); toast('Shortcut copied'); } catch (e) { prompt('Copy this shortcut:', BOOKMARKLET); } } }, icon('copy', 18), 'Copy shortcut')));
 }
 function extractSheet() {
   sheet((p, api) => {
-    const inp = h('input', { class: 'inp', type: 'url', placeholder: 'https://…', autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go' });
+    const inp = h('textarea', { class: 'inp', rows: 2, placeholder: 'https://… (one or more links)', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, style: 'resize:none;min-height:64px' });
     const out = h('div'), go = h('button', { class: 'btn pri block' }, icon('image', 18), 'Find images');
     let found = [], on = new Set(), title = '';
     const addBtn = h('button', { class: 'btn pri block' });
@@ -1867,29 +1929,41 @@ function extractSheet() {
       out.replaceChildren(h('div', { class: 'row', style: 'margin:8px 0' }, h('div', { class: 'grow rsub' }, `${found.length} found • ${on.size} selected`),
         h('button', { class: 'btn ghost sm', onclick: () => { on = on.size === found.length ? new Set() : new Set(found.map((_, i) => i)); draw(); } }, on.size === found.length ? 'None' : 'Select all')),
         h('div', { class: 'xgrid' }, found.map((x, i) => h('div', { class: 'xk' + (on.has(i) ? ' on' : ''), onclick: () => { on.has(i) ? on.delete(i) : on.add(i); draw(); } },
-          x.kind === 'video' ? h('div', { class: 'missing' }, icon('video', 24)) : h('img', { src: x.url, loading: 'lazy', referrerpolicy: 'no-referrer', alt: '', onerror: e => e.target.closest('.xk').classList.add('bad') }),
+          x.kind === 'video' ? h('div', { class: 'missing' }, icon('video', 24)) : h('img', { src: x.url, loading: 'lazy', referrerpolicy: 'no-referrer', alt: '', draggable: 'false', onerror: e => e.target.closest('.xk').classList.add('bad') }),
           h('span', { class: 'xc' }, icon('check', 14))))), addBtn);
     };
     const run = async () => {
-      let url = inp.value.trim(); if (!url) return inp.focus();
-      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-      go.disabled = true; go.textContent = 'Reading the page…'; out.replaceChildren();
-      const html = await fetchPage(url);
+      const urls = inp.value.split(/\s+/).filter(Boolean).map(u => /^https?:\/\//i.test(u) ? u : 'https://' + u); if (!urls.length) return inp.focus();
+      go.disabled = true; go.textContent = 'Reading…'; out.replaceChildren();
+      /* links straight to a picture or video are added as they are; anything else is read as a web page */
+      const direct = urls.filter(isMediaLink).map(u => ({ url: u, kind: isVid(u) ? 'video' : 'image' })), pages = urls.filter(u => !isMediaLink(u));
+      const res = { found: direct, title: '', unreachable: false };
+      if (pages.length) {
+        const rs = await Promise.all(pages.map(extractFrom)), seen = new Set(direct.map(x => x.url));
+        rs.forEach(r => { res.title = res.title || r.title; r.found.forEach(x => { if (!seen.has(x.url)) { seen.add(x.url); res.found.push(x); } }); });
+        res.unreachable = !direct.length && rs.every(r => r.unreachable);
+      }
       go.disabled = false; go.replaceChildren(icon('image', 18), 'Find images');
-      if (!html) return out.replaceChildren(h('div', { class: 'hint' }, 'Couldn’t read that page. The site may block outside readers, or the free link-reading service is busy. Try again, or open the page, tap the pictures you want, and use Save to Photos → Add images.'));
-      found = mediaFromHtml(html, url); title = (new DOMParser().parseFromString(html, 'text/html').title || '').trim();
-      if (!found.length) return out.replaceChildren(h('div', { class: 'hint' }, 'No pictures found on that page. Some sites load their pictures only after you scroll or sign in, so they aren’t in the page itself.'));
+      if (res.unreachable) return out.replaceChildren(h('div', { class: 'hint' }, 'Couldn’t read that link. The site may block outside readers, or the free link-reading service is busy. Try again, or open the page, tap the pictures you want, and use Save to Photos → Add images.'));
+      found = res.found; title = res.title;
+      if (!found.length) return out.replaceChildren(h('div', { class: 'hint' }, 'No pictures found, even after loading the page like a browser. The site probably needs you to sign in, or only shows its pictures to real visitors. Try a direct link to a gallery or album page instead of the home page.'));
       on = new Set(found.map((_, i) => i)); draw();
     };
     go.onclick = run; inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
     addBtn.onclick = async () => {
       const pick = found.filter((_, i) => on.has(i)); if (!pick.length) return;
       addBtn.disabled = true; addBtn.textContent = 'Adding…';
-      const ids = await ingestLinks(pick, 'Image'), parent = S.folder ?? null;
+      const parent = S.folder ?? null, ids = [], linked = []; let done = 0, next = 0;
+      const worker = async () => { while (next < pick.length) { const i = next++, x = pick[i]; let mid = null;
+        const b = x.kind === 'image' ? await fetchBlob(x.url) : null;
+        if (b) { mid = ingest(asFiles([b]))[0]; M[mid].name = `Image ${i + 1}`; } else { mid = (await ingestLinks([x], `Image ${i + 1}`))[0]; linked.push(mid); }
+        ids[i] = mid; addBtn.textContent = `Saving ${++done}/${pick.length}…`; } };
+      await Promise.all([worker(), worker(), worker(), worker()]);
       ids.forEach(mid => { const id = uid(); S.files[id] = { id, mid, name: M[mid].name, parent, order: S.seq++ }; });
-      api.close(); upd(); toast(`Added ${ids.length} image${ids.length === 1 ? '' : 's'}`);
+      api.close(); upd(); toast(linked.length ? `Saved ${ids.length - linked.length}. ${linked.length} couldn’t be copied (the site blocks it) and stay as links.` : `Saved ${ids.length} image${ids.length === 1 ? '' : 's'} on your phone`, linked.length ? 7000 : 2300);
     };
-    p.append(h('h2', null, 'Extract images from a link'), h('div', { class: 'hint' }, 'Paste a link to a web page. Every picture on it is listed, and you choose which to add. The page is read through a free link-reading service.'), inp, go, out);
+    const sc = h('button', { class: 'btn ghost sm', style: 'align-self:flex-start', onclick: shortcutSheet }, icon('link', 16), 'A site won’t work? Use the Safari shortcut');
+    p.append(h('h2', null, 'Extract images from a link'), h('div', { class: 'hint' }, 'Paste a link to a web page and every picture on it is listed, or paste direct picture links (one per line). You choose which to add.'), inp, go, out, sc);
     setTimeout(() => inp.focus(), 80);
   });
 }
