@@ -1052,8 +1052,10 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.10.6';
+const VERSION = '0.10.7';
 const CHANGELOG = [
+  { v: '0.10.7', title: 'Paste images is back', items: [
+    'Image extractor removed; Files → ☰ → Paste images is back'] },
   { v: '0.10.6', title: 'Safari shortcut', items: [
     'For sites that refuse outside readers: a one-tap Safari shortcut that grabs every picture link on the page you’re looking at',
     'A linked picture its site blocks now says so instead of showing a black tile'] },
@@ -1887,86 +1889,6 @@ async function getText(u, ms = 15000) {
   try { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); const r = await fetch(u, { signal: c.signal }); clearTimeout(t); return r.ok ? await r.text() : null; } catch (e) { return null; }
 }
 /* returns { found, title, how } — plain page first, then readers that run the page's scripts first */
-async function extractFrom(url) {
-  const merge = (...lists) => { const seen = new Set(); return lists.flat().filter(x => !seen.has(x.url) && seen.add(x.url)); };
-  let title = '', got = false;
-  for (const px of PROXIES) {
-    const html = await getText(px(url)); if (!html) continue; got = true;
-    title = title || (new DOMParser().parseFromString(html, 'text/html').title || '').trim();
-    const found = merge(mediaFromHtml(html, url), scanUrls(html, url));
-    if (found.length) return { found, title };
-  }
-  const md = await getText('https://r.jina.ai/' + url, 30000); /* renders the page like a browser, answers in markdown */
-  if (md) { got = true; const found = merge(scanUrls(md, url), [...md.matchAll(/!\[[^\]]*\]\((\S+?)(?:\s+"[^"]*")?\)/g)].map(m => ({ url: m[1], kind: 'image' })).filter(x => /^https?:/i.test(x.url) && !JUNK.test(x.url))); if (found.length) return { found, title }; }
-  return { found: [], title, unreachable: !got };
-}
-/* a real copy of a picture: straight from the site, else through the free readers */
-async function fetchBlob(u) {
-  const ways = [u, ...PROXIES.slice(1).map(px => px(u)), 'https://wsrv.nl/?url=' + encodeURIComponent(u)];
-  for (const w of ways) { const b = await blobFromUrl(w, 12000); if (b && b.size > 500) return b; }
-  return null;
-}
-/* runs inside the other site's page, in your Safari, with your login: collects every picture link and copies them */
-const BOOKMARKLET = "javascript:(function(){var s={},a=[];function add(u){try{u=new URL(u,location.href).href}catch(e){return}if(/^https?:/.test(u)&&!s[u]){s[u]=1;a.push(u)}}var im=/\\.(jpe?g|png|webp|gif|avif)(\\?|#|$)/i;document.querySelectorAll('img').forEach(function(i){if(i.naturalWidth&&i.naturalWidth<80)return;var l=i.closest('a');if(l&&im.test(l.href)){add(l.href);return}add(i.getAttribute('data-src')||i.getAttribute('data-original')||i.currentSrc||i.src)});document.querySelectorAll('a[href]').forEach(function(l){if(im.test(l.href))add(l.href)});if(!a.length){alert('No pictures found on this page');return}var t=a.join('\\n');function ok(){alert('Copied '+a.length+' picture links. Open Arena, Files, menu, Extract images, paste, Find images.')}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){prompt('Copy these links:',t)})}else{prompt('Copy these links:',t)}})();";
-function shortcutSheet() {
-  sheet((p, api) => p.append(h('h2', null, 'Safari shortcut'),
-    h('div', { class: 'hint' }, 'Some sites refuse to be read from outside. This shortcut runs on the page itself, in your own Safari, so it works wherever you can see the pictures.'),
-    h('ol', { class: 'hint', style: 'padding-left:20px;display:flex;flex-direction:column;gap:6px' },
-      h('li', null, 'Tap Copy shortcut below.'),
-      h('li', null, 'In Safari, open any page, tap Share → Add Bookmark → Save. Then open your bookmarks, tap Edit, tap that bookmark, name it “Grab pictures”, and paste into the address line (replacing it).'),
-      h('li', null, 'Go to the page with the pictures, scroll so they have loaded, open your bookmarks and tap “Grab pictures”.'),
-      h('li', null, 'Come back here, tap in the link box, Paste, then Find images.')),
-    h('button', { class: 'btn pri block', onclick: async () => { try { await navigator.clipboard.writeText(BOOKMARKLET); toast('Shortcut copied'); } catch (e) { prompt('Copy this shortcut:', BOOKMARKLET); } } }, icon('copy', 18), 'Copy shortcut')));
-}
-function extractSheet() {
-  sheet((p, api) => {
-    const inp = h('textarea', { class: 'inp', rows: 2, placeholder: 'https://… (one or more links)', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, style: 'resize:none;min-height:64px' });
-    const out = h('div'), go = h('button', { class: 'btn pri block' }, icon('image', 18), 'Find images');
-    let found = [], on = new Set(), title = '';
-    const addBtn = h('button', { class: 'btn pri block' });
-    const draw = () => {
-      addBtn.textContent = on.size ? `Add ${on.size} to ${S.folder ? 'this folder' : 'Files'}` : 'Select some images'; addBtn.disabled = !on.size;
-      out.replaceChildren(h('div', { class: 'row', style: 'margin:8px 0' }, h('div', { class: 'grow rsub' }, `${found.length} found • ${on.size} selected`),
-        h('button', { class: 'btn ghost sm', onclick: () => { on = on.size === found.length ? new Set() : new Set(found.map((_, i) => i)); draw(); } }, on.size === found.length ? 'None' : 'Select all')),
-        h('div', { class: 'xgrid' }, found.map((x, i) => h('div', { class: 'xk' + (on.has(i) ? ' on' : ''), onclick: () => { on.has(i) ? on.delete(i) : on.add(i); draw(); } },
-          x.kind === 'video' ? h('div', { class: 'missing' }, icon('video', 24)) : h('img', { src: x.url, loading: 'lazy', referrerpolicy: 'no-referrer', alt: '', draggable: 'false', onerror: e => e.target.closest('.xk').classList.add('bad') }),
-          h('span', { class: 'xc' }, icon('check', 14))))), addBtn);
-    };
-    const run = async () => {
-      const urls = inp.value.split(/\s+/).filter(Boolean).map(u => /^https?:\/\//i.test(u) ? u : 'https://' + u); if (!urls.length) return inp.focus();
-      go.disabled = true; go.textContent = 'Reading…'; out.replaceChildren();
-      /* links straight to a picture or video are added as they are; anything else is read as a web page */
-      const direct = urls.filter(isMediaLink).map(u => ({ url: u, kind: isVid(u) ? 'video' : 'image' })), pages = urls.filter(u => !isMediaLink(u));
-      const res = { found: direct, title: '', unreachable: false };
-      if (pages.length) {
-        const rs = await Promise.all(pages.map(extractFrom)), seen = new Set(direct.map(x => x.url));
-        rs.forEach(r => { res.title = res.title || r.title; r.found.forEach(x => { if (!seen.has(x.url)) { seen.add(x.url); res.found.push(x); } }); });
-        res.unreachable = !direct.length && rs.every(r => r.unreachable);
-      }
-      go.disabled = false; go.replaceChildren(icon('image', 18), 'Find images');
-      if (res.unreachable) return out.replaceChildren(h('div', { class: 'hint' }, 'Couldn’t read that link. The site may block outside readers, or the free link-reading service is busy. Try again, or open the page, tap the pictures you want, and use Save to Photos → Add images.'));
-      found = res.found; title = res.title;
-      if (!found.length) return out.replaceChildren(h('div', { class: 'hint' }, 'No pictures found, even after loading the page like a browser. The site probably needs you to sign in, or only shows its pictures to real visitors. Try a direct link to a gallery or album page instead of the home page.'));
-      on = new Set(found.map((_, i) => i)); draw();
-    };
-    go.onclick = run; inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
-    addBtn.onclick = async () => {
-      const pick = found.filter((_, i) => on.has(i)); if (!pick.length) return;
-      addBtn.disabled = true; addBtn.textContent = 'Adding…';
-      const parent = S.folder ?? null, ids = [], linked = []; let done = 0, next = 0;
-      const worker = async () => { while (next < pick.length) { const i = next++, x = pick[i]; let mid = null;
-        const b = x.kind === 'image' ? await fetchBlob(x.url) : null;
-        if (b) { mid = ingest(asFiles([b]))[0]; M[mid].name = `Image ${i + 1}`; } else { mid = (await ingestLinks([x], `Image ${i + 1}`))[0]; linked.push(mid); }
-        ids[i] = mid; addBtn.textContent = `Saving ${++done}/${pick.length}…`; } };
-      await Promise.all([worker(), worker(), worker(), worker()]);
-      ids.forEach(mid => { const id = uid(); S.files[id] = { id, mid, name: M[mid].name, parent, order: S.seq++ }; });
-      api.close(); upd(); toast(linked.length ? `Saved ${ids.length - linked.length}. ${linked.length} couldn’t be copied (the site blocks it) and stay as links.` : `Saved ${ids.length} image${ids.length === 1 ? '' : 's'} on your phone`, linked.length ? 7000 : 2300);
-    };
-    const sc = h('button', { class: 'btn ghost sm', style: 'align-self:flex-start', onclick: shortcutSheet }, icon('link', 16), 'A site won’t work? Use the Safari shortcut');
-    p.append(h('h2', null, 'Extract images from a link'), h('div', { class: 'hint' }, 'Paste a link to a web page and every picture on it is listed, or paste direct picture links (one per line). You choose which to add.'), inp, go, out, sc);
-    setTimeout(() => inp.focus(), 80);
-  });
-}
 /* reads what you copied: a picture, or a selection of a web page with pictures in it */
 async function readClipboard() {
   if (!navigator.clipboard || !navigator.clipboard.read) { toast('This browser can’t read the clipboard from a button. On a computer press Ctrl/⌘+V instead.', 4500); return null; }
@@ -2132,7 +2054,7 @@ function filesMenu() {
     { icon: 'folder', label: 'New folder', fn: newFolder },
     { icon: 'layers', label: 'Bulk make folders', fn: bulkFolders },
     { icon: 'upload', label: 'Add images / videos', fn: addFilesHere },
-    { icon: 'link', label: 'Extract images from a link', fn: extractSheet },
+    { icon: 'copy', label: 'Paste images', fn: pasteHere },
     { icon: 'copy', label: 'Find duplicates', fn: findDuplicates },
     { icon: 'trophy', label: 'Multi add files from tournament', fn: importFromTournament },
     { icon: 'tag', label: 'Multi name', fn: multiNameSheet },
