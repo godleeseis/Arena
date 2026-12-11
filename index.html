@@ -552,6 +552,14 @@ body.dragging #main{overscroll-behavior:contain}
 .actions .btn,.btns .btn{padding-left:10px;padding-right:10px}
 @media(max-width:400px){.actions .btn,.btns .btn,.toolbar .btn{font-size:15px;gap:6px}}
 .toast{max-width:min(90vw,420px)}
+
+.xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.xk{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--g2);border:2px solid transparent}
+.xk img{width:100%;height:100%;object-fit:cover;display:block}
+.xk.on{border-color:var(--acc)}
+.xk.bad{display:none}
+.xc{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:transparent;display:flex;align-items:center;justify-content:center}
+.xk.on .xc{background:var(--acc);color:#0b0b0b}
 </style>
 </head>
 <body>
@@ -582,6 +590,7 @@ function h(tag, props, ...kids) {
   return el;
 }
 const IC = {
+  link: '<path d="M240,88.23a54.43,54.43,0,0,1-16,37L189.25,160a54.27,54.27,0,0,1-38.63,16h-.05A54.63,54.63,0,0,1,96,119.84a8,8,0,0,1,16,.45A38.62,38.62,0,0,0,150.58,160h0a38.39,38.39,0,0,0,27.31-11.31l34.75-34.75a38.63,38.63,0,0,0-54.63-54.63l-11,11A8,8,0,0,1,135.7,59l11-11A54.65,54.65,0,0,1,224,48,54.86,54.86,0,0,1,240,88.23ZM109,185.66l-11,11A38.41,38.41,0,0,1,70.6,208h0a38.63,38.63,0,0,1-27.29-65.94L78,107.31A38.63,38.63,0,0,1,144,135.71a8,8,0,0,0,16,.45A54.86,54.86,0,0,0,144,96a54.65,54.65,0,0,0-77.27,0L32,130.75A54.62,54.62,0,0,0,70.56,224h0a54.28,54.28,0,0,0,38.64-16l11-11A8,8,0,0,0,109,185.66Z"/>',
   copy: '<path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/>',
   slides: '<path d="M192,48H64A16,16,0,0,0,48,64V192a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64A16,16,0,0,0,192,48Zm0,144H64V64H192V192ZM240,56V200a8,8,0,0,1-16,0V56a8,8,0,0,1,16,0ZM32,56V200a8,8,0,0,1-16,0V56a8,8,0,0,1,16,0Z"/>',
   bolt: '<path d="M215.79,118.17a8,8,0,0,0-5-5.66L153.18,90.9l14.66-73.33a8,8,0,0,0-13.69-7l-112,120a8,8,0,0,0,3,13l57.63,21.61L88.16,238.43a8,8,0,0,0,13.69,7l112-120A8,8,0,0,0,215.79,118.17ZM109.37,214l10.47-52.38a8,8,0,0,0-5-9.06L62,132.71l84.62-90.66L136.16,94.43a8,8,0,0,0,5,9.06l52.8,19.8Z"/>',
@@ -1031,8 +1040,11 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '0.9.2';
+const VERSION = '0.10';
 const CHANGELOG = [
+  { v: '0.10', title: 'Image extractor', items: [
+    'Files → ☰ → Extract images from a link: paste a web page link, pick from every picture on it, add them to the folder',
+    'Replaces Paste images'] },
   { v: '0.9.2', title: 'Smoother & folders rename', items: [
     'When a tournament made from folders finishes, each folder takes its new rank name (and shows “Was ch1”)',
     'Already finished one? Its leaderboard has a button to rename the matching folders',
@@ -1813,9 +1825,9 @@ async function blobFromUrl(u, ms = 8000) {
 }
 const isVid = u => /\.(mp4|mov|m4v|webm)(\?|#|$)/i.test(u);
 /* pull every picture (and video) out of copied web page content */
-function mediaFromHtml(html) {
+function mediaFromHtml(html, base) {
   const doc = new DOMParser().parseFromString(html, 'text/html'), out = [], seen = new Set();
-  const add = (u, kind) => { if (!u) return; u = u.trim(); if (!/^(https?:|data:image|data:video)/i.test(u) || seen.has(u)) return; seen.add(u); out.push({ url: u, kind: kind || (isVid(u) || /^data:video/i.test(u) ? 'video' : 'image') }); };
+  const add = (u, kind) => { if (!u) return; u = u.trim(); if (base && !/^(data:|https?:)/i.test(u)) { try { u = new URL(u, base).href; } catch (e) { return; } } if (!/^(https?:|data:image|data:video)/i.test(u) || seen.has(u)) return; seen.add(u); out.push({ url: u, kind: kind || (isVid(u) || /^data:video/i.test(u) ? 'video' : 'image') }); };
   const best = ss => { if (!ss) return null; let top = null, w = -1; ss.split(',').forEach(part => { const [u, d] = part.trim().split(/\s+/); const n = parseFloat(d) || 1; if (u && n > w) { w = n; top = u; } }); return top; };
   doc.querySelectorAll('img, picture source[srcset], video, video source').forEach(el => {
     if (el.tagName === 'IMG') {
@@ -1832,6 +1844,55 @@ function mediaFromHtml(html) {
   return out;
 }
 function linksFromText(t) { return (t || '').split(/\s+/).filter(u => /^https?:\/\/\S+\.(jpe?g|png|gif|webp|avif|heic|mp4|mov|m4v|webm)(\?\S*)?$/i.test(u)).map(u => ({ url: u, kind: isVid(u) ? 'video' : 'image' })); }
+/* ---- image extractor: type a link, get every picture on that page ---- */
+const PROXIES = [u => u, u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u), u => 'https://corsproxy.io/?url=' + encodeURIComponent(u)];
+async function fetchPage(url) {
+  for (const px of PROXIES) {
+    try {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+      const r = await fetch(px(url), { signal: c.signal }); clearTimeout(t);
+      if (r.ok) { const html = await r.text(); if (/<(img|video|a)\b/i.test(html)) return html; }
+    } catch (e) { }
+  }
+  return null;
+}
+function extractSheet() {
+  sheet((p, api) => {
+    const inp = h('input', { class: 'inp', type: 'url', placeholder: 'https://…', autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'go' });
+    const out = h('div'), go = h('button', { class: 'btn pri block' }, icon('image', 18), 'Find images');
+    let found = [], on = new Set(), title = '';
+    const addBtn = h('button', { class: 'btn pri block' });
+    const draw = () => {
+      addBtn.textContent = on.size ? `Add ${on.size} to ${S.folder ? 'this folder' : 'Files'}` : 'Select some images'; addBtn.disabled = !on.size;
+      out.replaceChildren(h('div', { class: 'row', style: 'margin:8px 0' }, h('div', { class: 'grow rsub' }, `${found.length} found • ${on.size} selected`),
+        h('button', { class: 'btn ghost sm', onclick: () => { on = on.size === found.length ? new Set() : new Set(found.map((_, i) => i)); draw(); } }, on.size === found.length ? 'None' : 'Select all')),
+        h('div', { class: 'xgrid' }, found.map((x, i) => h('div', { class: 'xk' + (on.has(i) ? ' on' : ''), onclick: () => { on.has(i) ? on.delete(i) : on.add(i); draw(); } },
+          x.kind === 'video' ? h('div', { class: 'missing' }, icon('video', 24)) : h('img', { src: x.url, loading: 'lazy', referrerpolicy: 'no-referrer', alt: '', onerror: e => e.target.closest('.xk').classList.add('bad') }),
+          h('span', { class: 'xc' }, icon('check', 14))))), addBtn);
+    };
+    const run = async () => {
+      let url = inp.value.trim(); if (!url) return inp.focus();
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      go.disabled = true; go.textContent = 'Reading the page…'; out.replaceChildren();
+      const html = await fetchPage(url);
+      go.disabled = false; go.replaceChildren(icon('image', 18), 'Find images');
+      if (!html) return out.replaceChildren(h('div', { class: 'hint' }, 'Couldn’t read that page. The site may block outside readers, or the free link-reading service is busy. Try again, or open the page, tap the pictures you want, and use Save to Photos → Add images.'));
+      found = mediaFromHtml(html, url); title = (new DOMParser().parseFromString(html, 'text/html').title || '').trim();
+      if (!found.length) return out.replaceChildren(h('div', { class: 'hint' }, 'No pictures found on that page. Some sites load their pictures only after you scroll or sign in, so they aren’t in the page itself.'));
+      on = new Set(found.map((_, i) => i)); draw();
+    };
+    go.onclick = run; inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+    addBtn.onclick = async () => {
+      const pick = found.filter((_, i) => on.has(i)); if (!pick.length) return;
+      addBtn.disabled = true; addBtn.textContent = 'Adding…';
+      const ids = await ingestLinks(pick, 'Image'), parent = S.folder ?? null;
+      ids.forEach(mid => { const id = uid(); S.files[id] = { id, mid, name: M[mid].name, parent, order: S.seq++ }; });
+      api.close(); upd(); toast(`Added ${ids.length} image${ids.length === 1 ? '' : 's'}`);
+    };
+    p.append(h('h2', null, 'Extract images from a link'), h('div', { class: 'hint' }, 'Paste a link to a web page. Every picture on it is listed, and you choose which to add. The page is read through a free link-reading service.'), inp, go, out);
+    setTimeout(() => inp.focus(), 80);
+  });
+}
 /* reads what you copied: a picture, or a selection of a web page with pictures in it */
 async function readClipboard() {
   if (!navigator.clipboard || !navigator.clipboard.read) { toast('This browser can’t read the clipboard from a button. On a computer press Ctrl/⌘+V instead.', 4500); return null; }
@@ -1852,7 +1913,7 @@ async function readClipboard() {
 /* a linked picture shows straight away; if that site allows it, a full copy is saved in the background */
 async function upgradeLink(id) {
   const m = M[id]; if (!m || !m.remote) return;
-  const b = await blobFromUrl(m.url); if (!b || !M[id]) return;
+  const b = (await blobFromUrl(m.url)) || (m.kind === 'image' ? await blobFromUrl('https://wsrv.nl/?url=' + encodeURIComponent(m.url)) : null); if (!b || !M[id]) return;
   const old = m.url; m.url = URL.createObjectURL(b); m.remote = false;
   document.querySelectorAll(`img[src="${CSS.escape(old)}"]`).forEach(i => i.src = m.url);
   if (persist) IDB.putOne({ id, blob: b, kind: m.kind, name: m.name, lm: m.lm }).catch(() => { });
@@ -1997,7 +2058,7 @@ function filesMenu() {
     { icon: 'folder', label: 'New folder', fn: newFolder },
     { icon: 'layers', label: 'Bulk make folders', fn: bulkFolders },
     { icon: 'upload', label: 'Add images / videos', fn: addFilesHere },
-    { icon: 'paste', label: 'Paste images', fn: pasteHere },
+    { icon: 'link', label: 'Extract images from a link', fn: extractSheet },
     { icon: 'copy', label: 'Find duplicates', fn: findDuplicates },
     { icon: 'trophy', label: 'Multi add files from tournament', fn: importFromTournament },
     { icon: 'tag', label: 'Multi name', fn: multiNameSheet },
