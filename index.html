@@ -635,6 +635,24 @@ img.ld.on{opacity:1}
 .board.live .brow{transition:transform .55s var(--ease),border-color .3s var(--ease),background-color .3s var(--ease)}
 .todd{transition:color .3s var(--ease)}
 @media(prefers-reduced-motion:reduce){.rhero::after,.obar i,.srow,.bigrate{animation:none!important}img.ld{transition:none}}
+.editable{cursor:text}
+.editable[contenteditable=true],.editable[contenteditable=plaintext-only]{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px;white-space:normal;overflow:visible;text-overflow:clip;-webkit-text-fill-color:var(--tx);background:rgba(255,255,255,.06);-webkit-user-select:text;user-select:text;caret-color:var(--acc)}
+.tname.editable[contenteditable=true],.tname.editable[contenteditable=plaintext-only]{position:relative;z-index:2;word-break:break-word}
+.fab{position:fixed;right:20px;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 12px);z-index:8;width:60px;height:60px;border-radius:50%;border:0;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 12px 36px rgba(0,0,0,.55),0 0 40px rgba(255,255,255,.18);animation:fabin .5s var(--spring) both;transition:transform .35s var(--spring)}
+.fab:active{transform:scale(.9)}
+.fab .ic{transition:transform .35s var(--spring)}
+.fab.open .ic{transform:rotate(45deg)}
+.fab.open{animation:none}
+@keyframes fabin{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+.layer.pop{background:rgba(0,0,0,.45)}
+.fabmenu{position:fixed;right:20px;bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 86px);display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.fabitem{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--tx);padding:0;font:600 16px/24px var(--font);animation:fabup .4s var(--spring) both;animation-delay:calc(var(--k)*45ms)}
+.fabitem>span:first-child{background:rgba(30,30,32,.95);border:1px solid var(--bd2);padding:8px 14px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.fabic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(40,40,42,.98);border:1px solid var(--bd2);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.fabitem:active{transform:scale(.95)}
+@keyframes fabup{from{opacity:0;transform:translateY(24px) scale(.85)}to{opacity:1;transform:none}}
+.layer.pop.out .fabitem{animation:fabdown .2s var(--ease) both}
+@keyframes fabdown{to{opacity:0;transform:translateY(16px) scale(.9)}}
 </style>
 </head>
 <body>
@@ -882,7 +900,7 @@ function lazyLoad(el) {
   const mid = el.dataset.pmid, m = M[mid]; if (!m) return;
   const fit = el.closest('.fit'), bg = u => fit && fit.style.setProperty('--bgimg', `url("${u}")`);
   if (el.tagName === 'IMG') {
-    const src = m.poster || (m.kind === 'image' && !m.noPoster && m.size > THUMB_MIN ? null : m.url);
+    const src = m.poster || (m.kind === 'video' || (!m.noPoster && m.size > THUMB_MIN) ? null : m.url);
     if (src) { fadeIn(el); el.src = src; bg(src); } else needPoster(mid);
   } else { el.preload = 'metadata'; el.src = m.url + '#t=0.1'; needPoster(mid); }
 }
@@ -891,7 +909,7 @@ function mediaEl(mid, o = {}) {
   const m = M[mid];
   if (!m) return h('div', { class: 'missing' }, 'Missing');
   if (o.thumb && !m.remote) { /* grids only load what you can see (or are about to) */
-    const el = m.kind === 'video' && !m.poster ? h('video', { playsinline: true, preload: 'none', class: o.cls, 'data-pmid': mid }) : h('img', { class: o.cls, decoding: 'async', draggable: 'false', alt: '', 'data-pmid': mid });
+    const el = m.kind === 'video' && m.noPoster ? h('video', { playsinline: true, preload: 'none', class: o.cls, 'data-pmid': mid }) : h('img', { class: o.cls, decoding: 'async', draggable: 'false', alt: '', 'data-pmid': mid });
     if (el.tagName === 'VIDEO') { el.muted = true; el.defaultMuted = true; }
     lazyIO ? lazyIO.observe(el) : lazyLoad(el);
     return el;
@@ -913,7 +931,7 @@ const posterQ = [], posterBusy = new Set(); let posterRun = false;
 function needPoster(mid) { const m = M[mid]; if (!m || m.poster || m.noPoster || posterBusy.has(mid)) return; posterBusy.add(mid); posterQ.push(mid); if (!posterRun) runPosters(); }
 async function runPosters() {
   posterRun = true;
-  while (posterQ.length) { const mid = posterQ.shift(); if (!document.querySelector(`[data-pmid="${mid}"]`)) { posterBusy.delete(mid); continue; } /* scrolled away before its turn */ try { await makePoster(mid); } catch (e) { if (M[mid]) { M[mid].noPoster = true; applyThumb(mid); } } posterBusy.delete(mid); }
+  while (posterQ.length) { const mid = posterQ.shift(); if (!document.querySelector(`[data-pmid="${mid}"]`)) { posterBusy.delete(mid); continue; } /* scrolled away before its turn */ try { await makePoster(mid); } catch (e) { if (M[mid]) { M[mid].noPoster = true; if (M[mid].kind === 'video') document.querySelectorAll(`img[data-pmid="${mid}"]:not([src])`).forEach(im => { const v = h('video', { playsinline: true, preload: 'metadata', class: im.className, src: M[mid].url + '#t=0.1' }); v.muted = true; im.replaceWith(v); }); else applyThumb(mid); } } posterBusy.delete(mid); }
   posterRun = false;
 }
 const once = (el, ev, ms) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('timeout')), ms); el.addEventListener(ev, () => { clearTimeout(t); ok(); }, { once: true }); });
@@ -951,6 +969,7 @@ async function makePoster(mid) {
     if (!M[mid]) return;
     M[mid].poster = URL.createObjectURL(blob);
     if (persist) IDB.putPoster(mid, blob).catch(() => { });
+    applyThumb(mid);
     document.querySelectorAll(`video[data-pmid="${mid}"]`).forEach(el => {
       const img = h('img', { src: M[mid].poster, class: el.className, decoding: 'async', draggable: 'false', alt: '' }); el.replaceWith(img);
       const fit = img.parentElement && img.parentElement.classList.contains('fit') ? img.parentElement : null; if (fit) fit.style.setProperty('--bgimg', `url("${M[mid].poster}")`);
@@ -1013,7 +1032,29 @@ function menuSheet(title, items) {
     items.filter(Boolean).forEach(it => p.append(h('button', { class: 'mitem' + (it.danger ? ' dng' : ''), onclick: () => { api.close(); setTimeout(it.fn, 120); } }, icon(it.icon), it.label)));
   });
 }
-function openViewer({ get, start = 0, actions = () => [], caption }) {
+/* tap a name to rename it right there: Enter or tapping away saves, Esc cancels */
+function editable(el, get, set) {
+  el.classList.add('editable');
+  el.addEventListener('click', e => {
+    if (el.isContentEditable) { e.stopPropagation(); return; }
+    if (UI.fselMode || UI.nameMode) return;
+    e.stopPropagation(); e.preventDefault();
+    const old = get(); let cancel = false;
+    el.textContent = old;
+    el.contentEditable = 'plaintext-only'; if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+    el.spellcheck = false; el.focus();
+    const r = document.createRange(); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    const key = ev => { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } else if (ev.key === 'Escape') { cancel = true; el.blur(); } };
+    el.addEventListener('keydown', key);
+    el.addEventListener('blur', () => {
+      el.removeEventListener('keydown', key); el.contentEditable = 'false';
+      const v = el.textContent.replace(/\s+/g, ' ').trim();
+      if (!cancel && v && v !== old) set(v); else el.textContent = old;
+    }, { once: true });
+  });
+  return el;
+}
+function openViewer({ get, start = 0, actions = () => [], caption, rename }) {
   let i = start;
   layer('full', (el, api) => {
     el.classList.add('viewer');
@@ -1024,11 +1065,12 @@ function openViewer({ get, start = 0, actions = () => [], caption }) {
       const list = get(); if (!list.length) { api.close(); return; }
       i = Math.max(0, Math.min(i, list.length - 1));
       stage.replaceChildren(mediaEl(list[i], { controls: true, autoplay: true, loop: true, sound: true }), ...(list.length > 1 ? [L, R] : []));
-      cnt.textContent = (caption ? caption(i) : `${i + 1} / ${list.length}`);
+      if (!cnt.isContentEditable) cnt.textContent = (caption ? caption(i) : `${i + 1} / ${list.length}`);
       bar.replaceChildren(...actions(i, { close: api.close, refresh: ni => { if (ni != null) i = ni; draw(); } }).map(a => h('button', { class: 'btn ' + (a.danger ? 'dng' : 'ghost'), onclick: a.fn }, a.label)));
     }
+    if (rename) editable(cnt, () => caption(i), v => { rename(i, v); draw(); });
     function nav(d) { const n = get().length; i = (i + d + n) % n; draw(); }
-    const key = e => { if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1); else if (e.key === 'Escape') api.close(); };
+    const key = e => { if (e.target.isContentEditable) return; if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'ArrowRight') nav(1); else if (e.key === 'Escape') api.close(); };
     document.addEventListener('keydown', key); api.onclose = () => document.removeEventListener('keydown', key);
     let x0 = null;
     stage.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
@@ -1262,8 +1304,15 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '1.0.1';
+const VERSION = '1.0.3';
 const CHANGELOG = [
+  { v: '1.0.3', title: 'Floating +', items: [
+    'Files has a floating + at the bottom right: New folder, Add from gallery, Paste images',
+    'The ☰ menu is shorter. Storage & clean-up (with Find duplicates) is at the bottom of Files',
+    'Folder icons stay the same when you add more pictures, and video icons no longer flip to a different frame'] },
+  { v: '1.0.2', title: 'Tap to rename', items: [
+    'Tap any name to rename it right there: files, folders, PDFs, characters, tournaments, saved results and the name in the photo viewer',
+    'Press Done (or tap away) to save'] },
   { v: '1.0.1', title: 'Smoother everywhere', items: [
     'Pictures fade in instead of popping, with a soft shimmer while thumbnails load',
     'Battles: the next pictures are loaded ahead, cards slide in without the heavy blur, the chance bar and ratings animate',
@@ -1438,7 +1487,7 @@ function tourCard(t) {
   const st = tourStats(t), label = { setup: 'Setup', battle: 'In progress', results: 'Finished' }[t.stage];
   return h('div', { class: 'card tcard rise', onclick: () => openTour(t.id) },
     h('div', { class: 'row' },
-      h('div', { class: 'grow' }, h('div', { class: 'sname' }, t.name),
+      h('div', { class: 'grow' }, editable(h('div', { class: 'sname' }, t.name), () => t.name, v => { t.name = v; upd(); }),
         h('div', { class: 'tags' }, h('span', { class: 'tag' + (t.stage === 'results' ? ' ok' : '') }, label), h('span', { class: 'tag mutt' }, ago(t.updatedAt)),
           h('button', { class: 'tag mutt btnTag', onclick: e => { e.stopPropagation(); pickCategory(t); } }, icon('folder', 14), t.cat))),
       h('button', { class: 'ibtn dngi', onclick: async e => { e.stopPropagation(); if (await confirmBox({ title: `Delete “${t.name}”?`, text: 'Its characters, battles and results are removed.' })) { withUndo(`Deleted “${t.name}”`, ['tours', 'cur', 'tab'], () => { S.tours = S.tours.filter(x => x.id !== t.id); if (S.cur === t.id) S.cur = null; }); } }, 'aria-label': 'Delete tournament' }, icon('trash', 20))),
@@ -1491,9 +1540,8 @@ function tourneyView() {
     tb('layers', 'Bulk media', onBulk, d.stage === 'setup' ? '' : 'off'));
   const order = ['setup', 'battle', 'results'], cur = order.indexOf(d.stage);
   const sub = h('ol', { class: 'steps', style: `--p:${cur / 2}` }, ['Set up', 'Battle', 'Results'].map((t, i) => h('li', { class: i < cur ? 'done' : i === cur ? 'on' : '' }, h('span', null, i < cur ? icon('check', 14) : String(i + 1)), h('span', null, t))));
-  const rn = h('button', { class: 'ibtn fill', onclick: async () => { const v = await ask({ title: 'Rename tournament', value: d.name }); if (v) { d.name = v; upd(); } }, 'aria-label': 'Rename tournament' }, icon('edit', 20));
   const battle = d.stage === 'battle';
-  const view = h('div', { class: 'view' + (battle ? ' compact' : '') }, topbar(d.name, battle ? null : sub, toolbar, battle ? null : ['sword', d.mode === 'de' ? 'Double elimination' : d.mode === 'swiss' ? 'Quick (Swiss)' : 'Round robin'], rn), h('div', { class: 'wrap' }, d.stage === 'setup' ? setupBody() : d.stage === 'battle' ? battleBody() : resultsBody()));
+  const view = h('div', { class: 'view' + (battle ? ' compact' : '') }, topbar(editable(h('span', null, d.name), () => d.name, v => { d.name = v; upd(); }), battle ? null : sub, toolbar, battle ? null : ['sword', d.mode === 'de' ? 'Double elimination' : d.mode === 'swiss' ? 'Quick (Swiss)' : 'Round robin']), h('div', { class: 'wrap' }, d.stage === 'setup' ? setupBody() : d.stage === 'battle' ? battleBody() : resultsBody()));
   if (d.stage === 'setup') view.append(startDock());
   return view;
 }
@@ -1577,10 +1625,9 @@ function playerCard(p, i, pts) {
   const add = (accept) => async () => { const f = await pickFiles(accept); if (!f.length) return; p.media.push(...ingest(f)); upd(); };
   return h('div', { class: 'card pcard rise' },
     h('div', { class: 'row' }, h('div', { class: 'av' }, thumbOf(p)),
-      h('div', { class: 'grow' }, h('div', { class: 'pname' }, p.name),
+      h('div', { class: 'grow' }, editable(h('div', { class: 'pname' }, p.name), () => p.name, v => { p.name = v; upd(); }),
         p.prev && h('div', { class: 'prev' }, 'Previous name: ', p.prev),
         p.prev2 && h('div', { class: 'prev' }, 'Before that: ', p.prev2)),
-      h('button', { class: 'ibtn fill', onclick: () => renamePlayer(p), 'aria-label': 'Edit name' }, icon('edit', 20)),
       d.stage === 'setup' && h('button', { class: 'ibtn', onclick: async () => { if (await confirmBox({ title: `Remove ${p.name}?`, ok: 'Remove' })) { d.players.splice(d.players.indexOf(p), 1); gc(); upd(); } }, 'aria-label': 'Remove character' }, icon('x', 20))),
     h('div', { class: 'meta' }, `${pts1(pts || 0)} • ${n} ${n === 1 ? 'video/image' : 'videos/images'}`),
     n ? h('div', { class: 'strip' }, p.media.map((mid, k) => h('div', { class: 'th', onclick: () => openPlayerMedia(p, k) }, mediaEl(mid, { thumb: true }), h('div', { class: 'bn' }, k + 1), vbadge(mid)))) : null,
@@ -1838,7 +1885,7 @@ async function combine(recs) {
 }
 function openSaved(r) {
   layer('full', (el, api) => {
-    const body = h('div', { class: 'fbody' }), head = h('h2', null, r.name);
+    const body = h('div', { class: 'fbody' }), head = editable(h('h2', null, r.name), () => r.name, v => { r.name = v; head.textContent = v; upd(); });
     function draw() {
       head.textContent = r.name;
       body.replaceChildren(
@@ -1849,7 +1896,6 @@ function openSaved(r) {
           h('div', { class: 'grow' }, h('div', { class: 'rlabel', style: `color:${tierColor(tierIdx(x.rank))}` }, x.label), h('div', { class: 'rsub' }, `Was: ${x.oldName}`), h('div', { class: 'rsub' }, `${x.lbl != null ? x.lbl + ' (W-L)' : pts1(x.pts)} • ${x.media.length} ${x.media.length === 1 ? 'video/image' : 'videos/images'}${(() => { const sp = r.snap.find(q => q.id === x.pid); return sp ? ' • ★ ' + rateTxt(keyOf(sp)) : ''; })()}`)))));
     }
     el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), head,
-      h('button', { class: 'ibtn', onclick: async () => { const v = await ask({ title: 'Rename tournament', value: r.name }); if (v) { r.name = v; draw(); upd(); } }, 'aria-label': 'Rename' }, icon('edit', 20)),
       h('button', { class: 'ibtn', style: 'color:var(--danger)', onclick: async () => { if (await confirmBox({ title: `Delete “${r.name}”?` })) { api.close(); withUndo(`Deleted “${r.name}”`, ['saved'], () => { S.saved = S.saved.filter(x => x !== r); }); } }, 'aria-label': 'Delete' }, icon('trash', 20))), body);
     draw();
   });
@@ -1925,16 +1971,15 @@ function filesView() {
   const goUp = () => { S.folder = node.parent ?? null; if (!UI.fselMode) UI.fsel.clear(); UI.nameMode = null; upd(true); };
   const back = cur && h('button', { class: 'ibtn fill', 'data-up': '1', onclick: goUp, 'aria-label': 'Back' }, icon('back'));
   const right = h('div', { class: 'row', style: 'gap:8px' },
-    h('button', { class: 'ibtn fill', onclick: newFolder, 'aria-label': 'New folder' }, icon('plus')),
     h('button', { class: 'ibtn fill', onclick: filesMenu, 'aria-label': 'Menu' }, icon('menu')));
-  const head = h('div', { class: 'topwrap' }, h('div', { class: 'top' }, h('div', { class: 'eyebrow' }, icon('folder', 16), 'Library'), h('div', { class: 'toprow' }, back, h('h1', null, node ? node.name : 'Files'), right), cur && h('div', { class: 'crumb' }, pathOf(cur))));
+  const head = h('div', { class: 'topwrap' }, h('div', { class: 'top' }, h('div', { class: 'eyebrow' }, icon('folder', 16), 'Library'), h('div', { class: 'toprow' }, back, node ? editable(h('h1', null, node.name), () => node.name, v => { node.name = v; upd(); }) : h('h1', null, 'Files'), right), cur && h('div', { class: 'crumb' }, pathOf(cur))));
   /* slim bar that fades in once you scroll — the big header itself never changes size, so the page can't jump */
   const mini = h('div', { class: 'minibar' + (UI.stuck ? ' show' : '') }, h('div', { class: 'minirow' },
     cur ? h('button', { class: 'ibtn fill', 'data-up': '1', onclick: goUp, 'aria-label': 'Back' }, icon('back')) : null,
     h('div', { class: 'minititle' }, node ? node.name : 'Files'),
-    h('button', { class: 'ibtn fill', onclick: newFolder, 'aria-label': 'New folder' }, icon('plus')),
     h('button', { class: 'ibtn fill', onclick: filesMenu, 'aria-label': 'Menu' }, icon('menu'))));
   const view = h('div', { class: 'view' + (selMode ? ' selmode' : '') }, head, mini);
+  if (!selMode && !nm) view.append(h('button', { class: 'fab', onclick: fabMenu, 'aria-label': 'Add' }, icon('plus', 26)));
   const wrap = h('div', { class: 'wrap' }); view.append(wrap);
   if (selMode) { const all = [...folders, ...pdfs, ...files], every = all.length && all.every(x => UI.fsel.has(x.id));
     wrap.append(h('div', { class: 'banner selban' }, h('div', { class: 'grow' }, !UI.fsel.size ? 'Tap photos, videos or folders to select them' : selHasFolder() ? `${UI.fsel.size} selected — tap Tournament to battle these folders` : `${UI.fsel.size} selected — tap a folder to move ${UI.fsel.size === 1 ? 'it' : 'them'} in`),
@@ -1950,15 +1995,15 @@ function filesView() {
     grid.append(attachDrag(h('div', { class: 'tile folder rise', 'data-id': n.id, style: `--i:${Math.min(i, 14)}`, onclick: e => { if (selMode) { if (!on && UI.fsel.size && !selHasFolder() && !e.target.closest('.tsel')) moveItems([...UI.fsel], n.id); else { on ? UI.fsel.delete(n.id) : UI.fsel.add(n.id); render(false); } } else if (!nm) { S.folder = n.id; upd(true); } } },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       selMode && UI.fsel.size && !on && !selHasFolder() ? h('div', { class: 'movehere' }, icon('move', 14), 'Move here') : null,
-      h('div', { class: 'tbox' }, (() => { const ic = n.icon && M[n.icon] ? n.icon : (kidsOf(n.id).files.find(f => M[f.mid]) || {}).mid; return ic ? [fitEl(ic, { thumb: true }), vbadge(ic)] : h('div', { class: 'fglyph' }, icon('folder', 54)); })()),
-      h('div', { class: 'tname' }, n.name), h('div', { class: 'tsub' }, (n.prev ? `Was ${n.prev} • ` : '') + countIn(n.id) + ' items'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('folder', n); } }, icon('dots', 20))), n.id));
+      h('div', { class: 'tbox' }, (() => { const ic = n.icon && M[n.icon] ? n.icon : (kidsOf(n.id).files.find(f => M[f.mid]) || {}).mid; if (ic && n.icon !== ic) { n.icon = ic; saveSoon(); } /* first picture becomes the icon for good */ return ic ? [fitEl(ic, { thumb: true }), vbadge(ic)] : h('div', { class: 'fglyph' }, icon('folder', 54)); })()),
+      editable(h('div', { class: 'tname' }, n.name), () => n.name, v => { n.name = v; upd(); }), h('div', { class: 'tsub' }, (n.prev ? `Was ${n.prev} • ` : '') + countIn(n.id) + ' items'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('folder', n); } }, icon('dots', 20))), n.id));
   });
   pdfs.forEach((d, i) => {
     const on = UI.fsel.has(d.id), first = d.sections.flatMap(c => c.mids)[0], n = d.sections.reduce((a, c) => a + c.mids.length, 0);
     grid.append(attachDrag(h('div', { class: 'tile pdf rise', 'data-k': d.id, style: `--i:${Math.min(i + folders.length, 14)}`, onclick: () => { if (selMode) { on ? UI.fsel.delete(d.id) : UI.fsel.add(d.id); render(false); } else if (!nm) openPdf(d); } },
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       h('div', { class: 'tbox' }, first && M[first] ? fitEl(first, { thumb: true }) : null, h('div', { class: 'pdfb' }, icon('pdf', 14), 'PDF')),
-      h('div', { class: 'tname' }, d.name), h('div', { class: 'tsub' }, n + ' pages'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('pdf', d); } }, icon('dots', 20))), d.id));
+      editable(h('div', { class: 'tname' }, d.name), () => d.name, v => { d.name = v; upd(); }), h('div', { class: 'tsub' }, n + ' pages'), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('pdf', d); } }, icon('dots', 20))), d.id));
   });
   if (UI.limFolder !== (cur ?? null)) { UI.limFolder = cur ?? null; UI.lim = 120; }
   const shown = files.slice(0, UI.lim || 120);
@@ -1968,8 +2013,9 @@ function filesView() {
       selMode && h('div', { class: 'tsel chk' + (on ? ' on' : ''), style: 'background:' + (on ? '' : 'rgba(0,0,0,.6)') }, icon('check', 15)),
       nm && named >= 0 && h('div', { class: 'badge' }, nm.start + named),
       h('div', { class: 'tbox' }, fitEl(f.mid, { thumb: true }), vbadge(f.mid)),
-      h('div', { class: 'tname' }, f.name), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('file', f); } }, icon('dots', 20))), f.id));
+      editable(h('div', { class: 'tname' }, f.name), () => f.name, v => { f.name = v; upd(); }), h('button', { class: 'tdots' + (selMode || nm ? ' ghostdots' : ''), 'aria-label': 'More options', tabindex: selMode || nm ? -1 : null, onclick: e => { e.stopPropagation(); if (!UI.fselMode && !UI.nameMode) itemMenu('file', f); } }, icon('dots', 20))), f.id));
   });
+  if (!cur && !selMode && !nm) wrap.append(h('div', { style: 'display:flex;justify-content:center;margin-top:28px' }, h('button', { class: 'btn ghost sm', onclick: storageSheet }, icon('layers', 16), 'Storage & clean-up')));
   if (files.length > shown.length) {
     const more = h('button', { class: 'btn ghost block moreb', onclick: () => { UI.lim += 120; render(false); } }, `Show more (${files.length - shown.length} left)`); wrap.append(more);
     if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); UI.lim += 120; render(false); } }, { rootMargin: '600px' }); io.observe(more); }
@@ -2033,7 +2079,7 @@ function attachDrag(tile, id) {
     if (ok && d.over) moveItems(d.ids, d.over.to);
   };
   const arm = (x, y, ms) => { sx = x; sy = y; clearTimeout(timer); if (UI.nameMode) return; timer = setTimeout(lift, ms); };
-  tile.addEventListener('touchstart', e => { mouse = false; if (e.target.closest('.tdots')) return; const t = e.touches[0]; arm(t.clientX, t.clientY, 420); }, { passive: true });
+  tile.addEventListener('touchstart', e => { mouse = false; if (e.target.closest('.tdots') || e.target.isContentEditable) return; const t = e.touches[0]; arm(t.clientX, t.clientY, 420); }, { passive: true });
   tile.addEventListener('touchmove', e => {
     const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
     if (drag) { e.preventDefault(); move(sx, sy); }
@@ -2043,7 +2089,7 @@ function attachDrag(tile, id) {
   tile.addEventListener('touchend', e => { clearTimeout(timer); if (drag) { e.preventDefault(); finish(true); } }, { passive: false });
   tile.addEventListener('touchcancel', () => finish(false));
   tile.addEventListener('contextmenu', e => { if (drag || timer) e.preventDefault(); });
-  tile.addEventListener('mousedown', e => {
+  tile.addEventListener('mousedown', e => { if (e.target.isContentEditable) return;
     if (e.button !== 0 || e.target.closest('.tdots')) return; mouse = true; arm(e.clientX, e.clientY, 380); tile._x = e.clientX; tile._y = e.clientY;
     const mv = ev => { sx = ev.clientX; sy = ev.clientY; if (drag) move(sx, sy); else if (Math.hypot(sx - tile._x, sy - tile._y) > 8) { clearTimeout(timer); cleanup(); } };
     const up = () => { const was = !!drag; cleanup(); if (was) { finish(true); window.addEventListener('click', ev => ev.stopPropagation(), { capture: true, once: true }); } };
@@ -2146,8 +2192,8 @@ function fileTap(f, files) {
   openViewer({
     get: () => ids.filter(id => S.files[id]).map(id => S.files[id].mid), start: ids.indexOf(f.id),
     caption: i => { const id = ids.filter(id => S.files[id])[i]; return S.files[id] ? S.files[id].name : ''; },
+    rename: (i, v) => { const f = S.files[ids.filter(id => S.files[id])[i]]; if (f) { f.name = v; upd(); } },
     actions: (i, v) => { const live = ids.filter(id => S.files[id]), id = live[i], file = S.files[id]; return file ? [
-      { label: 'Rename', fn: async () => { const n = await ask({ title: 'Rename', value: file.name }); if (n) { file.name = n; upd(); v.refresh(); } } },
       S.folder && { label: 'Use as folder icon', fn: () => { S.nodes[S.folder].icon = file.mid; upd(); toast('Folder icon updated'); } },
       { label: 'Delete', danger: true, fn: () => { withUndo('Deleted “' + file.name + '”', ['files', 'nodes', 'pdfs'], () => { delete S.files[id]; }); v.refresh(); } }
     ].filter(Boolean) : []; }
@@ -2382,15 +2428,21 @@ async function storageSheet() {
         h('button', { class: 'btn ghost block', onclick: () => { api.close(); setTimeout(findDuplicates, 150); } }, icon('copy', 18), 'Find duplicates')));
   });
 }
+/* floating + : a small list rises out of it */
+function fabMenu() {
+  layer('pop', (el, api) => {
+    el.addEventListener('pointerdown', e => { if (e.target === el) api.close(); });
+    const go = fn => () => { api.close(); setTimeout(fn, 140); };
+    const item = (ic, label, fn, k) => h('button', { class: 'fabitem', style: `--k:${k}`, onclick: go(fn) }, h('span', null, label), h('span', { class: 'fabic' }, icon(ic, 20)));
+    el.append(h('div', { class: 'fabmenu' }, item('folder', 'New folder', newFolder, 2), item('image', 'Add from gallery', addFilesHere, 1), item('copy', 'Paste images', pasteHere, 0)),
+      h('button', { class: 'fab open', onclick: () => api.close(), 'aria-label': 'Close' }, icon('plus', 26)));
+  });
+}
 function filesMenu() {
   const cur = S.folder, node = cur && S.nodes[cur];
   menuSheet(node ? node.name : 'Files', [
-    { icon: 'folder', label: 'New folder', fn: newFolder },
     { icon: 'layers', label: 'Bulk make folders', fn: bulkFolders },
-    { icon: 'upload', label: 'Add images / videos', fn: addFilesHere },
     { icon: 'copy', label: 'Paste images', fn: pasteHere },
-    { icon: 'copy', label: 'Find duplicates', fn: findDuplicates },
-    { icon: 'layers', label: 'Storage & clean-up', fn: storageSheet },
     { icon: 'trophy', label: 'Multi add files from tournament', fn: importFromTournament },
     { icon: 'tag', label: 'Multi name', fn: multiNameSheet },
     node && { icon: 'edit', label: 'Edit this folder (name & icon)', fn: () => editFolder(node) },
@@ -2498,7 +2550,7 @@ function openPdfViewer(list, start) {
 }
 function openPdf(d) {
   layer('full', (el, api) => {
-    const title = h('h2', null, d.name), scroll = h('div', { class: 'fbody pdfbody' });
+    const title = editable(h('h2', null, d.name), () => d.name, v => { d.name = v; title.textContent = v; upd(); }), scroll = h('div', { class: 'fbody pdfbody' });
     const total = d.sections.reduce((a, c) => a + c.mids.length, 0);
     let k = 0; const all = d.sections.flatMap(c => c.mids);
     scroll.append(h('div', { class: 'pdfcover' }, icon('pdf', 36), h('div', { class: 'title-3' }, d.name), h('div', { class: 'rsub' }, `${total} page${total === 1 ? '' : 's'} • scroll down`)));
@@ -2515,7 +2567,7 @@ function openPdf(d) {
     });
     const flip = h('button', { class: 'ibtn', 'aria-label': 'Reverse order', onclick: () => { d.sections.reverse(); upd(); api.close(); setTimeout(() => openPdf(d), 220); toast('Order reversed'); } }, icon('replay', 20));
     el.append(h('div', { class: 'fhead' }, h('button', { class: 'ibtn', onclick: () => api.close(), 'aria-label': 'Back' }, icon('back')), title, flip,
-      h('button', { class: 'ibtn', 'aria-label': 'Rename', onclick: async () => { const v = await ask({ title: 'Rename PDF', value: d.name }); if (v) { d.name = v; title.textContent = v; upd(); } } }, icon('edit', 20)),
+      
       h('button', { class: 'ibtn', style: 'color:var(--danger)', 'aria-label': 'Delete', onclick: async () => { if (await confirmBox({ title: `Delete “${d.name}”?`, text: 'The images and videos inside stay in their folders.' })) { api.close(); withUndo(`Deleted “${d.name}”`, ['files', 'nodes', 'pdfs'], () => { delete S.pdfs[d.id]; }); } } }, icon('trash', 20))), scroll);
   });
 }
@@ -2604,7 +2656,7 @@ function render(anim) {
   [...tabs.children].forEach(b => { const on = b.dataset.t === S.tab; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
 }
 document.addEventListener('keydown', e => {
-  if (S.tab !== 'tourney' || !D() || D().stage !== 'battle' || document.querySelector('.layer')) return;
+  if (e.target.isContentEditable || S.tab !== 'tourney' || !D() || D().stage !== 'battle' || document.querySelector('.layer')) return;
   const d = D(), m = d.matches[d.picks.length]; if (!m) return;
   if (e.key === 'ArrowLeft') choose(m.a); else if (e.key === 'ArrowRight') choose(m.b); else if (e.key === 'Backspace') undo();
 });
