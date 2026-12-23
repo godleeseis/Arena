@@ -1304,8 +1304,15 @@ function ago(ts) {
 }
 
 /* ============ what's new ============ */
-const VERSION = '1.0.3';
+const VERSION = '1.0.5';
 const CHANGELOG = [
+  { v: '1.0.5', title: 'Tidy order', items: [
+    'Making a tournament from folders lists the characters in order',
+    'PDFs follow the ranking (1st, 2nd, 3rd…), one section per character with all its pictures, subfolders included',
+    'A new PDF no longer opens by itself, and its videos only play when you tap them'] },
+  { v: '1.0.4', title: 'Right folder gets renamed', items: [
+    'When a character’s pictures sit inside folders within folders, the outer folder is the one renamed after the tournament (and older renames are moved up to it)',
+    'Using a folder in a tournament also finds pictures in its subfolders'] },
   { v: '1.0.3', title: 'Floating +', items: [
     'Files has a floating + at the bottom right: New folder, Add from gallery, Paste images',
     'The ☰ menu is shorter. Storage & clean-up (with Find duplicates) is at the bottom of Files',
@@ -2113,7 +2120,7 @@ function itemMenu(kind, it) {
     { icon: 'edit', label: 'Rename / change icon', fn: () => editFolder(it) },
     { icon: 'select', label: 'Select', fn: () => { UI.fselMode = true; UI.fsel.clear(); UI.fsel.add(it.id); render(false); } },
     { icon: 'move', label: 'Move to…', fn: move },
-    { icon: 'sword', label: 'Use in a tournament (as one character)', fn: () => { const mids = kidsOf(it.id).files.map(f => f.mid); if (!mids.length) return toast('This folder has no images or videos directly inside it'); useInTournament(mids, it.name); } },
+    { icon: 'sword', label: 'Use in a tournament (as one character)', fn: () => { const mids = folderMids(it.id), top = topOfChain(it.id); if (!mids.length) return toast('This folder has no images or videos in it'); useInTournament(mids, S.nodes[top].name, top); } },
     { icon: 'pdf', label: 'Make PDF', fn: pdf },
     { icon: 'trash', label: 'Delete folder', danger: true, fn: del }
   ] : kind === 'pdf' ? [
@@ -2165,7 +2172,7 @@ function chooseSheet(title, hint, rows) {
     });
   });
 }
-async function useInTournament(mids, name) {
+async function useInTournament(mids, name, src) {
   const word = mids.length === 1 ? (M[mids[0]] && M[mids[0]].kind === 'video' ? 'video' : 'image') : `${mids.length} files`;
   const tours = S.tours.slice().sort((a, b) => b.updatedAt - a.updatedAt);
   const tid = await chooseSheet('Which tournament?', `Add this ${word} to a character. Only tournaments that haven’t started can take new files.`,
@@ -2179,7 +2186,7 @@ async function useInTournament(mids, name) {
     [{ value: '__new', label: `New character “${name}”`, icon: 'plus', pri: true }, ...t.players.map(pl => ({ value: pl.id, label: pl.name, sub: `${pl.media.length} ${pl.media.length === 1 ? 'video/image' : 'videos/images'}`, thumb: pl.media.length ? thumbOf(pl) : null, icon: 'users' }))]);
   if (!pid) { if (tid === '__new') saveSoon(); return; }
   let pl = t.players.find(x => x.id === pid);
-  if (!pl) { pl = { id: uid(), name, prev: '', prev2: '', media: [], icon: 0 }; t.players.push(pl); }
+  if (!pl) { pl = { id: uid(), name, prev: '', prev2: '', media: [], icon: 0, src: src || null, srcName: src ? name : undefined }; t.players.push(pl); }
   let added = 0; mids.forEach(m => { if (!pl.media.includes(m)) { pl.media.push(m); added++; } });
   t.updatedAt = Date.now(); upd();
   toast(added ? `Added ${added === 1 ? 'it' : added + ' files'} to ${pl.name} in “${t.name}”` : `${pl.name} already has ${mids.length === 1 ? 'it' : 'these'}`);
@@ -2313,12 +2320,39 @@ document.addEventListener('paste', e => {
 /* ============ selected folders -> a tournament ============ */
 /* each selected folder is a character (its images/videos inside); a selected loose file is a character of its own */
 const selHasFolder = () => [...UI.fsel].some(id => S.nodes[id]);
+/* the folder that stands for a character: climb out of folders that only wrap one folder (A > B > C > video gives A) */
+function topOfChain(id) {
+  let n = S.nodes[id];
+  while (n && n.parent && S.nodes[n.parent] && kidsOf(n.parent).folders.length === 1) n = S.nodes[n.parent];
+  return n ? n.id : id;
+}
+/* pictures directly in the folder, or if none, everything in its subfolders */
+function folderMids(id) {
+  const k = kidsOf(id), own = k.files.map(f => f.mid).filter(m => M[m]);
+  return own.length ? own : k.folders.flatMap(f => folderMids(f.id));
+}
+/* older tournaments renamed the innermost folder: move that rename up to the outer one */
+function liftRenames() {
+  Object.values(S.nodes).forEach(n => {
+    if (!n.byTour) return; const top = topOfChain(n.id), T = S.nodes[top]; if (top === n.id || T.byTour) return;
+    const tPrev = [T.prev || '', T.prev2 || ''], tName = T.name;
+    T.byTour = n.byTour; T.prev2 = T.prev || ''; T.prev = T.name; T.name = n.name;
+    n.name = n.prev || n.name; n.prev = n.prev2 || ''; n.prev2 = ''; delete n.byTour;
+    const fix = p => { if (p.src !== n.id) return; p.src = top; if (p.srcPrev) { p.srcPrev = tPrev; p.srcName = tName; } };
+    S.tours.forEach(t => t.players.forEach(fix)); S.saved.forEach(r => { r.players.forEach(fix); r.snap.forEach(fix); });
+  });
+  S.tours.forEach(t => t.players.forEach(p => { const n = p.src && S.nodes[p.src]; if (n && !n.byTour && topOfChain(p.src) !== p.src) { p.src = topOfChain(p.src); p.srcName = S.nodes[p.src].name; } }));
+}
+/* names like “3rd — HT2” sort by their place; everything else by name (numbers in order) */
+const rankNo = s => { const m = /^(\d+)(st|nd|rd|th)\b/i.exec(String(s)); return m ? +m[1] : null; };
+const byRank = (a, b) => { const x = rankNo(a.name), y = rankNo(b.name); return x != null && y != null ? x - y : x != null ? -1 : y != null ? 1 : String(a.name).localeCompare(String(b.name), undefined, { numeric: true, sensitivity: 'base' }); };
 function makeTourFromFiles(ids) {
   const chars = [];
   ids.map(id => S.nodes[id] || S.files[id]).filter(Boolean).sort(byName).forEach(x => {
-    if (S.nodes[x.id]) { const mids = kidsOf(x.id).files.map(f => f.mid).filter(m => M[m]); if (mids.length) chars.push({ name: x.name, mids, src: x.id }); }
+    if (S.nodes[x.id]) { const mids = folderMids(x.id), top = topOfChain(x.id); if (mids.length) chars.push({ name: S.nodes[top].name, mids, src: top }); }
     else if (S.files[x.id] && M[x.mid]) chars.push({ name: x.name, mids: [x.mid] });
   });
+  chars.sort(byRank);
   if (chars.length < 2) return toast(chars.length ? 'Select at least 2 folders that have images or videos in them' : 'Those folders are empty — add images first');
   const maxN = Math.max(...chars.map(c => c.mids.length));
   let N = Math.min(2, maxN);
@@ -2509,16 +2543,11 @@ async function editFolder(n) {
 }
 /* ============ PDF documents ============ */
 function collectSections(ids) {
-  const out = [], seen = new Set();
-  const addFolder = (n, path) => {
-    const k = kidsOf(n.id), mids = k.files.map(f => f.mid);
-    if (mids.length) out.push({ title: path, mids });
-    k.folders.forEach(c => addFolder(c, path + ' / ' + c.name));
-  };
-  const loose = [];
+  const out = [];
+  const deep = id => { const k = kidsOf(id); return [...k.files.map(f => f.mid), ...k.folders.flatMap(c => deep(c.id))]; };
   const root = [...ids].map(id => S.nodes[id] || S.files[id]).filter(Boolean);
-  root.filter(n => S.nodes[n.id]).sort(sorter()).forEach(n => { if (!seen.has(n.id)) { seen.add(n.id); addFolder(n, n.name); } });
-  root.filter(n => S.files[n.id]).sort(sorter()).forEach(f => loose.push(f.mid));
+  root.filter(n => S.nodes[n.id]).sort(byRank).forEach(n => { const mids = deep(n.id); if (mids.length) out.push({ title: n.name, mids }); });
+  const loose = root.filter(n => S.files[n.id]).sort(byRank).map(f => f.mid);
   if (loose.length) out.push({ title: 'Files', mids: loose });
   return out;
 }
@@ -2530,8 +2559,7 @@ async function makePdf() {
   if (!name) return;
   sections.reverse(); /* worst to best: the last place comes first, 1st place is at the very end */
   const id = uid(); S.pdfs[id] = { id, name, parent: S.folder ?? null, order: S.seq++, sections, at: Date.now() };
-  UI.fsel.clear(); UI.fselMode = false; upd(true); toast(`PDF “${name}” created`);
-  setTimeout(() => openPdf(S.pdfs[id]), 450);
+  UI.fsel.clear(); UI.fselMode = false; upd(true); toast(`PDF “${name}” created — tap it to open`);
 }
 /* full-screen look at one PDF picture; scroll up/down to move through the rest of the PDF */
 function openPdfViewer(list, start) {
@@ -2560,7 +2588,7 @@ function openPdf(d) {
         const m = M[mid]; k++;
         const at = k - 1;
         const media = !m ? h('div', { class: 'missing' }, 'Missing file')
-          : m.kind === 'video' ? h('video', { src: m.url, controls: true, playsinline: true, preload: 'metadata', class: 'pdfmedia' })
+          : m.kind === 'video' ? (() => { const v = h('video', { src: m.url + '#t=0.1', controls: true, playsinline: true, preload: 'metadata', class: 'pdfmedia' }); v.autoplay = false; v.muted = false; return v; })()
           : h('img', { src: m.url, class: 'pdfmedia', decoding: 'async', alt: '' });
         scroll.append(h('div', { class: 'pdfpage', onclick: e => { if (m && m.kind === 'image') openPdfViewer(all, at); } }, media, m && m.kind === 'video' ? h('button', { class: 'ibtn pdfexp', 'aria-label': 'Open', onclick: () => openPdfViewer(all, at) }, icon('next', 18)) : null, h('div', { class: 'pdfno' }, `${k} / ${total}`)));
       });
@@ -2672,6 +2700,7 @@ document.addEventListener('scroll', e => {
     let st = await IDB.get('state');
     if (!st) { try { const raw = localStorage.getItem('arena_state'); if (raw) st = JSON.parse(raw); } catch (e) { } }
     if (st) S = Object.assign(defaultState(), st);
+    liftRenames();
     if (S.draft) { if (S.draft.players && S.draft.players.length) { const t = Object.assign(newTour('Tournament 1'), S.draft); t.name = 'Tournament 1'; S.tours.unshift(t); S.cur = t.id; S.tn = 1; } delete S.draft; }
     for (const r of await IDB.all()) M[r.id] = r.blob ? { url: URL.createObjectURL(r.blob), kind: r.kind, name: r.name, lm: r.lm || 0, size: r.blob.size || 0 } : { url: r.href, kind: r.kind, name: r.name, lm: r.lm || 0, remote: true };
     Object.keys(M).filter(id => M[id].remote).forEach(upgradeLink);
